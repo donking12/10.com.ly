@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>The Holy Quran with English Translation | المصحف مع الترجمة الإنجليزية</title>
+  <meta name="description" content="مصحف إلكتروني احترافي لقراءة القرآن الكريم مع الترجمة الإنجليزية - تصفح سريع، وضع ليلي، فهرس سور، وحفظ آخر موضع قراءة." />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta property="og:title" content="The Holy Quran with English Translation" />
+  <meta property="og:description" content="Read the Holy Quran with English translation in a fast, mobile-friendly web app." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://10.com.ly/icon-512.png" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="favicon.ico" type="image/x-icon" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="preconnect" href="https://blogger.googleusercontent.com" crossorigin />
+  <link rel="dns-prefetch" href="https://blogger.googleusercontent.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body class="theme-light">
+  <header class="app-header glass">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">📖</div>
+        <div class="brand-text">
+          <h1 class="title-font">The Holy Quran</h1>
+          <p class="subtitle">English Translation • مصحف مع الترجمة</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btnIndex" class="icon-btn" aria-label="الفهرس" title="الفهرس / Index">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <button id="btnFullscreen" class="icon-btn" aria-label="ملء الشاشة" title="ملء الشاشة">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+        </button>
+        <div class="zoom-controls desktop-only">
+          <button id="btnZoomOut" class="icon-btn small" aria-label="تصغير">−</button>
+          <span id="zoomLabel" class="zoom-label">100%</span>
+          <button id="btnZoomIn" class="icon-btn small" aria-label="تكبير">+</button>
+        </div>
+        <button id="btnSettings" class="icon-btn" aria-label="الإعدادات" title="الإعدادات">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1 1 0 0 0 .2 1.8l.1.1a2 2 0 0 1-2.8 2.8l-.1-.1a1 1 0 0 0-1.8.2 1 1 0 0 0-.2.6V21a2 2 0 0 1-4 0v-.1a1 1 0 0 0-1.8-.2 1 1 0 0 0-1.8-.2l-.1.1a2 2 0 0 1-2.8-2.8l.1-.1a1 1 0 0 0-.2-1.8 1 1 0 0 0-.6-.2H3a2 2 0 0 1 0-4h.1a1 1 0 0 0 .2-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1 1 0 0 0 1.8-.2 1 1 0 0 0 .2-.6V3a2 2 0 0 1 4 0v.1a1 1 0 0 0 1.8.2 1 1 0 0 0 1.8.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1 1 0 0 0 .2 1.8 1 1 0 0 0 .6.2H21a2 2 0 0 1 0 4h-.1a1 1 0 0 0-.5.2Z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="settingsMenu" class="settings-menu hidden" role="menu">
+      <div class="menu-title">المظهر / Theme</div>
+      <button class="menu-item" data-theme="light"><span class="dot dot-light"></span>فاتح Light</button>
+      <button class="menu-item" data-theme="sepia"><span class="dot dot-sepia"></span>ورقي Sepia</button>
+      <button class="menu-item" data-theme="dark"><span class="dot dot-dark"></span>ليلي Dark</button>
+      <div class="menu-divider"></div>
+      <div class="menu-title">عرض الصفحات</div>
+      <button class="menu-item" id="btnModeSingle">صفحة واحدة (جوال)</button>
+      <button class="menu-item" id="btnModeContinuous">تمرير متواصل</button>
+      <div class="menu-divider"></div>
+      <a class="menu-item" id="btnDownloadPdf" href="https://archive.org/download/The_Holy_Quran_King_Fahd_English_Translation/The_Holy_Quran_King_Fahd_English_Translation.pdf" target="_blank" rel="noopener">
+        تنزيل نسخة PDF (King Fahd)
+      </a>
+      <p class="menu-note">ملاحظة: ملف PDF خارجي من أرشيف الإنترنت (قد يختلف ترقيمه عن صور هذه النسخة).</p>
+    </div>
+  </header>
+
+  <div id="resumeBanner" class="resume-banner hidden">
+    <span>متابعة من آخر موضع؟ <strong id="resumePageLabel"></strong></span>
+    <div class="resume-actions">
+      <button id="btnResume" class="btn-primary small">متابعة</button>
+      <button id="btnDismissResume" class="btn-ghost small">تجاهل</button>
+    </div>
+  </div>
+
+  <main class="reader-main">
+    <div class="reader-toolbar">
+      <div class="toolbar-group">
+        <label for="pageInput" class="toolbar-label">الصفحة</label>
+        <input id="pageInput" class="page-input" type="number" min="1" value="1" inputmode="numeric" />
+        <span id="pageTotal" class="page-total">/ 1028</span>
+        <button id="btnGo" class="btn-primary small">اذهب</button>
+      </div>
+      <div class="toolbar-group muted">
+        <span id="statusText">جاهز</span>
+      </div>
+      <div class="toolbar-group mobile-zoom">
+        <button id="btnZoomOutM" class="icon-btn small" aria-label="تصغير">−</button>
+        <span id="zoomLabelM" class="zoom-label">100%</span>
+        <button id="btnZoomInM" class="icon-btn small" aria-label="تكبير">+</button>
+      </div>
+    </div>
+
+    <div id="readerViewport" class="reader-viewport mode-continuous">
+      <div id="pagesContainer" class="pages-container" aria-live="polite">
+        <!-- pages rendered here -->
+      </div>
+    </div>
+  </main>
+
+  <nav class="bottom-nav glass" aria-label="تنقل الصفحات">
+    <button id="btnPrev" class="nav-btn" aria-label="الصفحة السابقة" title="السابق">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+    <div class="nav-center">
+      <span class="nav-label">PAGE</span>
+      <span id="currentPageBadge" class="nav-page">1</span>
+      <span class="nav-of">/ <span id="totalPageBadge">1028</span></span>
+    </div>
+    <button id="btnNext" class="nav-btn" aria-label="الصفحة التالية" title="التالي">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>
+    </button>
+  </nav>
+
+  <div id="drawerOverlay" class="drawer-overlay"></div>
+  <aside id="indexDrawer" class="index-drawer" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <h2 class="title-font">الفهرس</h2>
+        <p class="drawer-sub">ابحث عن سورة أو انتقل لرقم صفحة</p>
+      </div>
+      <button id="btnCloseDrawer" class="icon-btn" aria-label="إغلاق">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+
+    <div class="drawer-tabs">
+      <button class="tab-btn active" data-tab="surahTab">السور</button>
+      <button class="tab-btn" data-tab="juzTab">الأجزاء</button>
+      <button class="tab-btn" data-tab="pageTab">الصفحات</button>
+    </div>
+
+    <div class="drawer-search">
+      <input id="indexSearch" type="search" placeholder="ابحث: اسم السورة / رقم / English..." />
+    </div>
+
+    <div class="drawer-body">
+      <div id="surahTab" class="tab-panel active">
+        <div id="surahList" class="surah-list">
+          <div class="muted pad">جاري تحميل الفهرس...</div>
+        </div>
+        <p class="drawer-note">* فهرس السور يعرض أسماء السور (عربي/إنجليزي). يمكنك تعيين صفحة بداية كل سورة لاحقًا في <code>data/surahs.json</code> حسب نسخة الصور.</p>
+      </div>
+
+      <div id="juzTab" class="tab-panel">
+        <div id="juzList" class="juz-list"></div>
+        <p class="drawer-note">* أجزاء تقريبية قابلة للتعديل في <code>data/juz.json</code>.</p>
+      </div>
+
+      <div id="pageTab" class="tab-panel">
+        <p class="pad muted small">انتقل مباشرة إلى رقم الصفحة (1 - <span id="drawerTotal">1028</span>):</p>
+        <div class="page-jump-row">
+          <input id="drawerPageInput" type="number" min="1" value="1" class="page-input" />
+          <button id="btnDrawerGo" class="btn-primary small">اذهب</button>
+        </div>
+        <div id="pageGrid" class="page-grid"></div>
+      </div>
+    </div>
+  </aside>
+
+  <button id="btnScrollTop" class="scroll-top hidden" aria-label="أعلى الصفحة">↑</button>
+
+  <noscript>
+    <div class="noscript">هذا التطبيق يحتاج تفعيل JavaScript لعرض صفحات المصحف.</div>
+  </noscript>
+
+  <script src="assets/js/app.js" defer></script>
+</body>
+</html>

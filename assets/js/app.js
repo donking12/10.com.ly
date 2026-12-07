@@ -1,0 +1,614 @@
+(() => {
+  'use strict';
+
+  // ---------- State ----------
+  const state = {
+    pages: [],
+    surahs: [],
+    juz: [],
+    currentPage: 1,
+    totalPages: 0,
+    zoom: 1,
+    mode: 'continuous', // 'continuous' | 'single'
+    theme: 'light',
+    drawerOpen: false,
+    settingsOpen: false,
+    rendered: new Set(),
+  };
+
+  // ---------- Elements ----------
+  const $ = (id) => document.getElementById(id);
+  const els = {
+    pagesContainer: $('pagesContainer'),
+    readerViewport: $('readerViewport'),
+    pageInput: $('pageInput'),
+    pageTotal: $('pageTotal'),
+    btnGo: $('btnGo'),
+    currentPageBadge: $('currentPageBadge'),
+    totalPageBadge: $('totalPageBadge'),
+    btnPrev: $('btnPrev'),
+    btnNext: $('btnNext'),
+    btnIndex: $('btnIndex'),
+    btnCloseDrawer: $('btnCloseDrawer'),
+    indexDrawer: $('indexDrawer'),
+    drawerOverlay: $('drawerOverlay'),
+    btnSettings: $('btnSettings'),
+    settingsMenu: $('settingsMenu'),
+    btnFullscreen: $('btnFullscreen'),
+    btnZoomIn: $('btnZoomIn'),
+    btnZoomOut: $('btnZoomOut'),
+    btnZoomInM: $('btnZoomInM'),
+    btnZoomOutM: $('btnZoomOutM'),
+    zoomLabel: $('zoomLabel'),
+    zoomLabelM: $('zoomLabelM'),
+    surahList: $('surahList'),
+    juzList: $('juzList'),
+    pageGrid: $('pageGrid'),
+    indexSearch: $('indexSearch'),
+    drawerPageInput: $('drawerPageInput'),
+    btnDrawerGo: $('btnDrawerGo'),
+    drawerTotal: $('drawerTotal'),
+    statusText: $('statusText'),
+    resumeBanner: $('resumeBanner'),
+    resumePageLabel: $('resumePageLabel'),
+    btnResume: $('btnResume'),
+    btnDismissResume: $('btnDismissResume'),
+    btnScrollTop: $('btnScrollTop'),
+    btnModeSingle: $('btnModeSingle'),
+    btnModeContinuous: $('btnModeContinuous'),
+  };
+
+  // ---------- Utilities ----------
+  const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+  const pad3 = (n) => String(n).padStart(4, '0');
+
+  function setStatus(msg) {
+    if (els.statusText) els.statusText.textContent = msg;
+  }
+
+  function savePrefs() {
+    const prefs = {
+      theme: state.theme,
+      zoom: state.zoom,
+      mode: state.mode,
+      lastPage: state.currentPage,
+      ts: Date.now(),
+    };
+    try { localStorage.setItem('quran_prefs', JSON.stringify(prefs)); } catch (_) {}
+  }
+
+  function loadPrefs() {
+    try {
+      const raw = localStorage.getItem('quran_prefs');
+      return raw ? JSON.parse(raw) : null;
+    } catch (_) { return null; }
+  }
+
+  function getPageFromHash() {
+    const m = location.hash.match(/page=(\d+)/i);
+    return m ? parseInt(m[1], 10) : null;
+  }
+
+  function setHashPage(n, replace) {
+    const hash = `#page=${n}`;
+    if (replace) {
+      history.replaceState(null, '', hash);
+    } else {
+      history.replaceState(null, '', hash);
+    }
+  }
+
+  // Use Blogger sizing param to serve lighter images when zoom is low.
+  // Original URLs contain `/s1600/`. We can switch to s1000/s1280/s1600.
+  function imageUrlFor(url, zoom) {
+    if (!url) return url;
+    let size = 's1600';
+    if (zoom <= 0.8) size = 's1000';
+    else if (zoom <= 1.2) size = 's1600';
+    else size = 's2000'; // request larger for high zoom (Blogger may cap)
+    return url.replace(/\/s\d+\//, `/${size}/`);
+  }
+
+  // ---------- Theme ----------
+  function applyTheme(theme) {
+    state.theme = theme;
+    document.body.classList.remove('theme-light', 'theme-sepia', 'theme-dark');
+    document.body.classList.add(`theme-${theme}`);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#0b0f0e' : (theme === 'sepia' ? '#f4ecd8' : '#0f766e'));
+    savePrefs();
+  }
+
+  // ---------- Zoom ----------
+  function applyZoom(zoom) {
+    state.zoom = clamp(zoom, 0.5, 2.0);
+    const pct = Math.round(state.zoom * 100) + '%';
+    if (els.zoomLabel) els.zoomLabel.textContent = pct;
+    if (els.zoomLabelM) els.zoomLabelM.textContent = pct;
+    els.pagesContainer.style.maxWidth = (980 * state.zoom) + 'px';
+    // upgrade currently visible images if zoom crossed threshold
+    refreshVisibleImages();
+    savePrefs();
+  }
+
+  function refreshVisibleImages() {
+    document.querySelectorAll('.page-wrap img[data-src]').forEach(img => {
+      // only adjust loaded/nearby images
+      if (!img.dataset.loaded) return;
+      const base = img.dataset.base;
+      const desired = imageUrlFor(base, state.zoom);
+      if (img.src !== desired) {
+        // avoid jarring reload; only bump up if needed
+        const currentSize = parseInt((img.src.match(/\/s(\d+)\//) || [0,0])[1], 10) || 0;
+        const desiredSize = parseInt((desired.match(/\/s(\d+)\//) || [0,0])[1], 10) || 0;
+        if (desiredSize > currentSize) img.src = desired;
+      }
+    });
+  }
+  // ---------- Rendering ----------
+  function buildPageShell(index) {
+    const n = index + 1;
+    const wrap = document.createElement('article');
+    wrap.className = 'page-wrap';
+    wrap.id = `page-${n}`;
+    wrap.dataset.page = String(n);
+
+    const skel = document.createElement('div');
+    skel.className = 'page-skeleton';
+    skel.textContent = `صفحة ${n}`;
+    wrap.appendChild(skel);
+
+    const badge = document.createElement('div');
+    badge.className = 'page-badge';
+    badge.textContent = `Page ${n}`;
+    wrap.appendChild(badge);
+
+    return wrap;
+  }
+
+  function renderAllShells() {
+    els.pagesContainer.innerHTML = '';
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < state.pages.length; i++) {
+      frag.appendChild(buildPageShell(i));
+    }
+    els.pagesContainer.appendChild(frag);
+  }
+
+  function loadImageForPage(n) {
+    if (n < 1 || n > state.totalPages) return;
+    const wrap = document.getElementById(`page-${n}`);
+    if (!wrap) return;
+    let img = wrap.querySelector('img');
+    const base = state.pages[n - 1];
+    const desired = imageUrlFor(base, state.zoom);
+
+    if (!img) {
+      img = document.createElement('img');
+      img.alt = `Holy Quran with English Translation - Page ${n}`;
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.dataset.base = base;
+      img.dataset.page = String(n);
+      img.src = desired;
+      img.addEventListener('load', () => {
+        img.dataset.loaded = '1';
+        const sk = wrap.querySelector('.page-skeleton');
+        if (sk) sk.remove();
+      }, { once: true });
+      img.addEventListener('error', () => {
+        const sk = wrap.querySelector('.page-skeleton');
+        if (sk) sk.textContent = `تعذر تحميل الصفحة ${n} - اضغط لإعادة المحاولة`;
+        sk.style.cursor = 'pointer';
+        sk.onclick = () => { sk.textContent = `جاري إعادة التحميل...`; img.src = imageUrlFor(base, state.zoom) + (imageUrlFor(base, state.zoom).includes('?') ? '&' : '?') + 'r=' + Date.now(); };
+      });
+      wrap.insertBefore(img, wrap.querySelector('.page-badge'));
+    } else if (!img.dataset.loaded) {
+      // ensure src set
+      if (!img.getAttribute('src')) img.src = desired;
+    }
+    state.rendered.add(n);
+  }
+
+  function preloadAround(n, radius) {
+    const start = Math.max(1, n - radius);
+    const end = Math.min(state.totalPages, n + radius);
+    for (let i = start; i <= end; i++) loadImageForPage(i);
+  }
+
+  function unloadFarFrom(n, keepRadius) {
+    // Keep DOM light on low-memory devices by unloading far images (shell stays)
+    const min = n - keepRadius;
+    const max = n + keepRadius;
+    document.querySelectorAll('.page-wrap img').forEach(img => {
+      const p = parseInt(img.dataset.page, 10);
+      if (p < min || p > max) {
+        // remove image to free memory; skeleton will remain
+        const wrap = img.closest('.page-wrap');
+        img.remove();
+        if (wrap && !wrap.querySelector('.page-skeleton')) {
+          const skel = document.createElement('div');
+          skel.className = 'page-skeleton';
+          skel.textContent = `صفحة ${p}`;
+          wrap.insertBefore(skel, wrap.querySelector('.page-badge'));
+        }
+        state.rendered.delete(p);
+      }
+    });
+  }
+
+  // ---------- Navigation / Current page ----------
+  function setCurrentPage(n, opts = {}) {
+    const { scroll = false, preload = true, syncInput = true } = opts;
+    state.currentPage = clamp(n, 1, state.totalPages);
+    if (els.currentPageBadge) els.currentPageBadge.textContent = String(state.currentPage);
+    if (syncInput && els.pageInput) els.pageInput.value = String(state.currentPage);
+    if (els.drawerPageInput) els.drawerPageInput.value = String(state.currentPage);
+    setHashPage(state.currentPage, true);
+    savePrefs();
+
+    if (state.mode === 'single') {
+      document.querySelectorAll('.page-wrap.active').forEach(el => el.classList.remove('active'));
+      const active = document.getElementById(`page-${state.currentPage}`);
+      if (active) active.classList.add('active');
+      loadImageForPage(state.currentPage);
+      if (preload) preloadAround(state.currentPage, 2);
+      if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      if (scroll) scrollToPage(state.currentPage);
+      if (preload) {
+        preloadAround(state.currentPage, 3);
+        // unload far pages to keep memory stable on mobile live session
+        unloadFarFrom(state.currentPage, 15);
+      }
+    }
+  }
+
+  function scrollToPage(n) {
+    const el = document.getElementById(`page-${n}`);
+    if (el) {
+      const headerH = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--header-h'), 10) || 68;
+      const top = el.getBoundingClientRect().top + window.scrollY - headerH - 16;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    }
+  }
+
+  function goToPage(n, scroll = true) {
+    n = clamp(parseInt(n, 10) || 1, 1, state.totalPages);
+    setCurrentPage(n, { scroll, preload: true, syncInput: true });
+    closeDrawer();
+  }
+
+  function observeCurrentPage() {
+    if (state.mode !== 'continuous') return;
+    const observer = new IntersectionObserver((entries) => {
+      // pick most visible
+      let best = null;
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        if (!best || e.intersectionRatio > best.intersectionRatio) best = e;
+      }
+      if (best) {
+        const n = parseInt(best.target.dataset.page, 10);
+        if (n && n !== state.currentPage) {
+          state.currentPage = n;
+          if (els.currentPageBadge) els.currentPageBadge.textContent = String(n);
+          if (els.pageInput && document.activeElement !== els.pageInput) els.pageInput.value = String(n);
+          if (els.drawerPageInput && document.activeElement !== els.drawerPageInput) els.drawerPageInput.value = String(n);
+          setHashPage(n, true);
+          savePrefs();
+          preloadAround(n, 3);
+          unloadFarFrom(n, 15);
+        }
+      }
+    }, { root: null, threshold: [0.25, 0.5, 0.75] });
+
+    document.querySelectorAll('.page-wrap').forEach(el => observer.observe(el));
+    state._pageObserver = observer;
+  }
+
+  function setupLazyLoader() {
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) {
+          const n = parseInt(e.target.dataset.page, 10);
+          if (n) {
+            loadImageForPage(n);
+            // preload neighbors
+            loadImageForPage(n + 1);
+            loadImageForPage(n - 1);
+          }
+        }
+      }
+    }, { rootMargin: '1200px 0px' });
+    document.querySelectorAll('.page-wrap').forEach(el => io.observe(el));
+    state._lazyObserver = io;
+  }
+  // ---------- Mode ----------
+  function applyMode(mode) {
+    state.mode = mode;
+    els.readerViewport.classList.toggle('mode-single', mode === 'single');
+    els.readerViewport.classList.toggle('mode-continuous', mode === 'continuous');
+    if (mode === 'single') {
+      document.querySelectorAll('.page-wrap').forEach(w => w.classList.toggle('active', parseInt(w.dataset.page,10) === state.currentPage));
+      loadImageForPage(state.currentPage);
+      preloadAround(state.currentPage, 2);
+      window.scrollTo({ top: 0 });
+    } else {
+      document.querySelectorAll('.page-wrap.active').forEach(w => w.classList.remove('active'));
+      preloadAround(state.currentPage, 3);
+      // scroll to current
+      setTimeout(() => scrollToPage(state.currentPage), 50);
+    }
+    savePrefs();
+  }
+
+  // ---------- Drawer / Settings ----------
+  function openDrawer() {
+    els.indexDrawer.classList.add('open');
+    els.drawerOverlay.classList.add('open');
+    els.indexDrawer.setAttribute('aria-hidden', 'false');
+    state.drawerOpen = true;
+  }
+  function closeDrawer() {
+    els.indexDrawer.classList.remove('open');
+    els.drawerOverlay.classList.remove('open');
+    els.indexDrawer.setAttribute('aria-hidden', 'true');
+    state.drawerOpen = false;
+  }
+  function toggleDrawer() { state.drawerOpen ? closeDrawer() : openDrawer(); }
+  function openSettings() { els.settingsMenu.classList.remove('hidden'); state.settingsOpen = true; }
+  function closeSettings() { els.settingsMenu.classList.add('hidden'); state.settingsOpen = false; }
+  function toggleSettings() { state.settingsOpen ? closeSettings() : openSettings(); }
+
+  // ---------- Index (Surahs / Juz / Pages) ----------
+  function renderSurahList(filter = '') {
+    const q = filter.trim().toLowerCase();
+    const items = state.surahs.filter(s => {
+      if (!q) return true;
+      return String(s.number) === q ||
+        s.name_ar.includes(filter.trim()) ||
+        s.name_en.toLowerCase().includes(q) ||
+        (s.english_name || '').toLowerCase().includes(q);
+    });
+    if (!items.length) {
+      els.surahList.innerHTML = '<div class="muted pad">لا توجد نتائج.</div>';
+      return;
+    }
+    els.surahList.innerHTML = items.map(s => {
+      const start = s.startPage ? `<span class="go">ص ${s.startPage}</span>` : `<span>—</span>`;
+      const safeName = s.name_en.replace(/"/g,'&quot;');
+      return `
+        <button class="surah-item" data-surah="${s.number}" data-start="${s.startPage || ''}">
+          <span class="surah-num">${s.number}</span>
+          <span class="surah-names">
+            <span class="surah-name-ar">${s.name_ar}</span>
+            <span class="surah-name-en">${safeName} — ${s.english_name || ''}</span>
+          </span>
+          <span class="surah-meta">${start}<br><span style="font-size:.68rem">${s.ayahs} آيات</span></span>
+        </button>`;
+    }).join('');
+
+    els.surahList.querySelectorAll('.surah-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const start = parseInt(btn.dataset.start, 10);
+        if (start) {
+          goToPage(start, true);
+        } else {
+          // No mapped start page yet - prompt user to jump manually
+          const n = prompt('لم يتم تعيين صفحة بداية هذه السورة بعد لهذه النسخة.\nأدخل رقم الصفحة يدويًا (1 - ' + state.totalPages + '):', String(state.currentPage));
+          if (n) goToPage(parseInt(n,10), true);
+        }
+      });
+    });
+  }
+
+  function renderJuzList() {
+    els.juzList.innerHTML = state.juz.map(j => `
+      <button class="juz-item" data-page="${j.startPage}">
+        <span class="j">${j.name}</span>
+        <span class="p">صفحة ${j.startPage}</span>
+      </button>
+    `).join('');
+    els.juzList.querySelectorAll('.juz-item').forEach(btn => {
+      btn.addEventListener('click', () => goToPage(parseInt(btn.dataset.page,10), true));
+    });
+  }
+
+  function renderPageGrid() {
+    // Show quick buttons (every 10 pages) to avoid huge DOM
+    const frag = document.createDocumentFragment();
+    const makeBtn = (n, label) => {
+      const b = document.createElement('button');
+      b.textContent = label || String(n);
+      b.dataset.page = String(n);
+      b.addEventListener('click', () => goToPage(n, true));
+      return b;
+    };
+    frag.appendChild(makeBtn(1, '1'));
+    for (let n = 10; n <= state.totalPages; n += 10) frag.appendChild(makeBtn(n));
+    if (state.totalPages % 10 !== 0) frag.appendChild(makeBtn(state.totalPages, String(state.totalPages)));
+    els.pageGrid.innerHTML = '';
+    els.pageGrid.appendChild(frag);
+  }
+
+  function setupTabs() {
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        const panel = document.getElementById(btn.dataset.tab);
+        if (panel) panel.classList.add('active');
+      });
+    });
+  }
+  // ---------- Events ----------
+  function bindEvents() {
+    els.btnPrev.addEventListener('click', () => goToPage(state.currentPage - 1, true));
+    els.btnNext.addEventListener('click', () => goToPage(state.currentPage + 1, true));
+
+    els.btnGo.addEventListener('click', () => goToPage(els.pageInput.value, true));
+    els.pageInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') goToPage(els.pageInput.value, true); });
+    els.pageInput.addEventListener('change', () => goToPage(els.pageInput.value, true));
+
+    els.btnDrawerGo.addEventListener('click', () => goToPage(els.drawerPageInput.value, true));
+    els.drawerPageInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') goToPage(els.drawerPageInput.value, true); });
+
+    els.btnIndex.addEventListener('click', toggleDrawer);
+    els.btnCloseDrawer.addEventListener('click', closeDrawer);
+    els.drawerOverlay.addEventListener('click', closeDrawer);
+
+    els.btnSettings.addEventListener('click', (e) => { e.stopPropagation(); toggleSettings(); });
+    document.addEventListener('click', (e) => {
+      if (state.settingsOpen && !els.settingsMenu.contains(e.target) && e.target !== els.btnSettings) closeSettings();
+    });
+
+    document.querySelectorAll('[data-theme]').forEach(btn => {
+      btn.addEventListener('click', () => { applyTheme(btn.dataset.theme); closeSettings(); });
+    });
+
+    els.btnModeSingle.addEventListener('click', () => { applyMode('single'); closeSettings(); });
+    els.btnModeContinuous.addEventListener('click', () => { applyMode('continuous'); closeSettings(); });
+
+    const zoomIn = () => applyZoom(state.zoom + 0.1);
+    const zoomOut = () => applyZoom(state.zoom - 0.1);
+    els.btnZoomIn.addEventListener('click', zoomIn);
+    els.btnZoomOut.addEventListener('click', zoomOut);
+    els.btnZoomInM.addEventListener('click', zoomIn);
+    els.btnZoomOutM.addEventListener('click', zoomOut);
+
+    els.btnFullscreen.addEventListener('click', () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{});
+      else document.exitFullscreen().catch(()=>{});
+    });
+
+    els.indexSearch.addEventListener('input', (e) => renderSurahList(e.target.value));
+
+    window.addEventListener('hashchange', () => {
+      const p = getPageFromHash();
+      if (p && p !== state.currentPage) setCurrentPage(p, { scroll: true, preload: true, syncInput: true });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.target && ['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)) return;
+      if (e.key === 'ArrowLeft') { goToPage(state.currentPage + 1, true); } // RTL: left = next visually
+      else if (e.key === 'ArrowRight') { goToPage(state.currentPage - 1, true); }
+      else if (e.key === 'Home') { goToPage(1, true); }
+      else if (e.key === 'End') { goToPage(state.totalPages, true); }
+      else if (e.key === 'Escape') { closeDrawer(); closeSettings(); }
+    });
+
+    // touch swipe (simple)
+    let touchX = null, touchY = null;
+    els.readerViewport.addEventListener('touchstart', (e) => {
+      if (e.changedTouches.length !== 1) return;
+      touchX = e.changedTouches[0].clientX;
+      touchY = e.changedTouches[0].clientY;
+    }, { passive: true });
+    els.readerViewport.addEventListener('touchend', (e) => {
+      if (touchX == null || touchY == null) return;
+      const dx = e.changedTouches[0].clientX - touchX;
+      const dy = e.changedTouches[0].clientY - touchY;
+      touchX = touchY = null;
+      if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy)) return;
+      if (state.mode === 'single') {
+        if (dx < 0) goToPage(state.currentPage + 1, true); // swipe left => next
+        else goToPage(state.currentPage - 1, true);
+      }
+    }, { passive: true });
+
+    window.addEventListener('scroll', () => {
+      els.btnScrollTop.classList.toggle('hidden', window.scrollY < 600);
+    }, { passive: true });
+    els.btnScrollTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  }
+  // ---------- Data loading ----------
+  async function loadJSON(path) {
+    const res = await fetch(path, { cache: 'no-store' });
+    if (!res.ok) throw new Error(`Failed to load ${path}: ${res.status}`);
+    return res.json();
+  }
+
+  function showResumeIfNeeded() {
+    const prefs = loadPrefs();
+    const hashPage = getPageFromHash();
+    if (hashPage) return; // URL takes precedence
+    if (prefs && prefs.lastPage && prefs.lastPage > 1 && prefs.lastPage <= state.totalPages) {
+      els.resumePageLabel.textContent = `صفحة ${prefs.lastPage}`;
+      els.resumeBanner.classList.remove('hidden');
+      els.btnResume.onclick = () => { els.resumeBanner.classList.add('hidden'); goToPage(prefs.lastPage, true); };
+      els.btnDismissResume.onclick = () => { els.resumeBanner.classList.add('hidden'); setCurrentPage(1, { scroll: false, preload: true }); };
+    }
+  }
+
+  async function init() {
+    try {
+      setStatus('جاري تحميل البيانات...');
+      const [pages, surahs, juz] = await Promise.all([
+        loadJSON('data/pages.json'),
+        loadJSON('data/surahs.json'),
+        loadJSON('data/juz.json').catch(() => [])
+      ]);
+      state.pages = pages;
+      state.surahs = surahs;
+      state.juz = (juz && juz.length) ? juz : [];
+      state.totalPages = pages.length;
+
+      els.totalPageBadge.textContent = String(state.totalPages);
+      els.pageTotal.textContent = `/ ${state.totalPages}`;
+      els.pageInput.max = String(state.totalPages);
+      els.drawerPageInput.max = String(state.totalPages);
+      els.drawerTotal.textContent = String(state.totalPages);
+
+      // prefs
+      const prefs = loadPrefs();
+      if (prefs) {
+        if (prefs.theme) applyTheme(prefs.theme);
+        if (prefs.zoom) applyZoom(prefs.zoom);
+        if (prefs.mode) state.mode = prefs.mode;
+      } else {
+        applyTheme('light');
+        applyZoom(1);
+      }
+
+      renderAllShells();
+      renderSurahList();
+      renderJuzList();
+      renderPageGrid();
+      setupTabs();
+      bindEvents();
+      setupLazyLoader();
+
+      // start page
+      const hashPage = getPageFromHash();
+      const startPage = (hashPage && hashPage >= 1 && hashPage <= state.totalPages)
+        ? hashPage
+        : 1;
+
+      applyMode(state.mode);
+      setCurrentPage(startPage, { scroll: false, preload: true, syncInput: true });
+      observeCurrentPage();
+
+      if (!hashPage) showResumeIfNeeded();
+      else if (startPage > 1) scrollToPage(startPage);
+
+      // preload first pages
+      preloadAround(startPage, 3);
+      setStatus(`جاهز • ${state.totalPages} صفحة`);
+
+      // register SW
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    } catch (err) {
+      console.error(err);
+      setStatus('تعذر تحميل البيانات');
+      els.pagesContainer.innerHTML = `<div class="pad muted">حدث خطأ أثناء تحميل التطبيق. تأكد من وجود ملفات data/ ثم أعد المحاولة.<br><small>${String(err.message || err)}</small></div>`;
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+
+})();
