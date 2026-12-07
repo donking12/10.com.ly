@@ -354,12 +354,24 @@
         setHashPage(n, true);
         savePrefs();
         if (state.mode === 'continuous') scrollToPage(n, 'auto', anchor);
+        else scrollWithinPage(n, anchor);
         hideLoading();
       });
     } else if (state.mode === 'continuous') {
       requestAnimationFrame(() => scrollToPage(n, 'auto', anchor));
+    } else if (anchor > 0) {
+      requestAnimationFrame(() => scrollWithinPage(n, anchor));
     }
     closeDrawer();
+  }
+
+  function scrollWithinPage(n, anchor) {
+    if (!anchor) return;
+    const el = document.getElementById(`page-${n}`);
+    if (!el) return;
+    const headerH = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--header-h'), 10) || 68;
+    const top = el.getBoundingClientRect().top + window.scrollY + anchor * el.offsetHeight - headerH - 8;
+    window.scrollTo({ top: Math.max(0, top), behavior: 'auto' });
   }
 
   // User-facing page numbers are printed book pages (1 = Al-Fatihah).

@@ -1,9 +1,9 @@
-const CACHE_NAME = 'quran-en-shell-v15';
+const CACHE_NAME = 'quran-en-shell-v16';
 const SHELL = [
   './',
   './index.html',
-  './assets/css/styles.css?v=15',
-  './assets/js/app.js?v=15',
+  './assets/css/styles.css?v=16',
+  './assets/js/app.js?v=16',
   './data/pages.json',
   './data/surahs.json',
   './data/juz.json',
