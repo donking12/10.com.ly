@@ -26,7 +26,7 @@ printed page = image number - 16
 
 The UI, the page input, the hash (`#page=66`) and the surah/juz index all use **printed page numbers**. The 16 front-matter images are intentionally not shown in the reader.
 
-The surah start pages in `data/surahs.json` were extracted from the book's printed **CONTENTS** table (front matter, images 0005–0009) and cross-checked against chapter-heading pages. See `data/index-extraction-report.md`.
+The surah start pages in `data/surahs.json` were extracted from the book's printed **CONTENTS** table (front matter, images 0005–0009) and cross-checked against chapter-heading pages. See `data/index-extraction-report.md`. The mapping was independently confirmed against the publisher's official PDF (Sher Ali, Khatt-e-Manzoor 2021): https://files.alislam.cloud/pdf/Holy-Quran-English.pdf
 
 ## Features
 

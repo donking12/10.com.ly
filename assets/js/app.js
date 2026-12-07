@@ -67,6 +67,8 @@
     btnScrollTop: $('btnScrollTop'),
     btnModeSingle: $('btnModeSingle'),
     btnModeContinuous: $('btnModeContinuous'),
+    loadingOverlay: $('loadingOverlay'),
+    loadingText: $('loadingText'),
   };
 
   // ---------- Utilities ----------
@@ -74,6 +76,42 @@
 
   function setStatus(msg) {
     if (els.statusText) els.statusText.textContent = msg;
+  }
+
+  function showLoading(text) {
+    if (!els.loadingOverlay) return;
+    if (text && els.loadingText) els.loadingText.textContent = text;
+    els.loadingOverlay.classList.remove('hidden');
+  }
+
+  function hideLoading() {
+    if (els.loadingOverlay) els.loadingOverlay.classList.add('hidden');
+  }
+
+  // Resolve when the page image is actually painted (or timeout).
+  function waitForPageImage(n, timeoutMs = 8000) {
+    return new Promise((resolve) => {
+      const wrap = document.getElementById(`page-${n}`);
+      if (!wrap) { resolve(false); return; }
+      const existing = wrap.querySelector('img');
+      if (existing && existing.dataset.loaded === '1') { resolve(true); return; }
+
+      loadImageForPage(n, true);
+      const img = wrap.querySelector('img');
+      if (!img) { resolve(false); return; }
+
+      let done = false;
+      const finish = (ok) => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        resolve(ok);
+      };
+      const timer = setTimeout(() => finish(false), timeoutMs);
+      if (img.dataset.loaded === '1') { finish(true); return; }
+      img.addEventListener('load', () => finish(true), { once: true });
+      img.addEventListener('error', () => finish(false), { once: true });
+    });
   }
 
   function savePrefs() {
@@ -162,7 +200,9 @@
 
     const skel = document.createElement('div');
     skel.className = 'page-skeleton';
-    skel.textContent = n > PRINTED_OFFSET ? `صفحة ${n - PRINTED_OFFSET}` : '';
+    if (n > PRINTED_OFFSET) {
+      skel.innerHTML = `<span class="loader-spinner" aria-hidden="true"></span><span class="loader-text">جاري تحميل الصفحة ${n - PRINTED_OFFSET}</span>`;
+    }
     wrap.appendChild(skel);
 
     const badge = document.createElement('div');
@@ -185,7 +225,7 @@
     els.pagesContainer.appendChild(frag);
   }
 
-  function loadImageForPage(n) {
+  function loadImageForPage(n, eager = false) {
     if (n < 1 || n > state.totalPages) return;
     const wrap = document.getElementById(`page-${n}`);
     if (!wrap) return;
@@ -196,7 +236,8 @@
     if (!img) {
       img = document.createElement('img');
       img.alt = `Holy Quran with English Translation - Page ${n}`;
-      img.loading = 'lazy';
+      img.loading = eager ? 'eager' : 'lazy';
+      if (eager) img.fetchPriority = 'high';
       img.decoding = 'async';
       img.dataset.base = base;
       img.dataset.page = String(n);
@@ -213,9 +254,13 @@
         sk.onclick = () => { sk.textContent = `جاري إعادة التحميل...`; img.src = imageUrlFor(base, state.zoom) + (imageUrlFor(base, state.zoom).includes('?') ? '&' : '?') + 'r=' + Date.now(); };
       });
       wrap.insertBefore(img, wrap.querySelector('.page-badge'));
-    } else if (!img.dataset.loaded) {
+    } else {
+      if (eager) {
+        img.loading = 'eager';
+        img.fetchPriority = 'high';
+      }
       // ensure src set
-      if (!img.getAttribute('src')) img.src = desired;
+      if (!img.dataset.loaded && !img.getAttribute('src')) img.src = desired;
     }
     state.rendered.add(n);
   }
@@ -270,7 +315,6 @@
       if (preload) {
         preloadAround(state.currentPage, 3);
         // unload far pages to keep memory stable on mobile live session
-        unloadFarFrom(state.currentPage, 15);
       }
     }
   }
@@ -289,8 +333,27 @@
     // Prevent the intersection observer from overwriting the target while we jump.
     state.navSuppress = true;
     clearTimeout(state.navSuppressTimer);
-    state.navSuppressTimer = setTimeout(() => { state.navSuppress = false; }, 1200);
+    state.navSuppressTimer = setTimeout(() => { state.navSuppress = false; }, 10000);
+
+    const wrap = document.getElementById(`page-${n}`);
+    const img = wrap && wrap.querySelector('img');
+    const alreadyLoaded = img && img.dataset.loaded === '1';
+    if (!alreadyLoaded) showLoading(`جاري تحميل الصفحة ${toPrinted(n)}...`);
+
     setCurrentPage(n, { scroll, preload: true, syncInput: true });
+
+    if (!alreadyLoaded) {
+      waitForPageImage(n).then(() => {
+        // Re-assert the target page in case the observer fired while loading.
+        state.currentPage = n;
+        if (els.currentPageBadge) els.currentPageBadge.textContent = String(toPrinted(n));
+        if (els.pageInput) els.pageInput.value = String(toPrinted(n));
+        if (els.drawerPageInput) els.drawerPageInput.value = String(toPrinted(n));
+        setHashPage(n, true);
+        savePrefs();
+        hideLoading();
+      });
+    }
     closeDrawer();
   }
 
@@ -321,7 +384,6 @@
           setHashPage(n, true);
           savePrefs();
           preloadAround(n, 3);
-          unloadFarFrom(n, 15);
         }
       }
     }, { root: null, threshold: [0.25, 0.5, 0.75] });
@@ -472,6 +534,14 @@
   }
   // ---------- Events ----------
   function bindEvents() {
+    // Manual interaction means the user is scrolling: let the observer track pages again.
+    ['wheel', 'touchstart', 'mousedown'].forEach(ev => {
+      window.addEventListener(ev, () => {
+        state.navSuppress = false;
+        clearTimeout(state.navSuppressTimer);
+      }, { passive: true });
+    });
+
     els.btnPrev.addEventListener('click', () => goToPage(state.currentPage - 1, true));
     els.btnNext.addEventListener('click', () => goToPage(state.currentPage + 1, true));
 
@@ -522,6 +592,8 @@
 
     document.addEventListener('keydown', (e) => {
       if (e.target && ['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)) return;
+      state.navSuppress = false;
+      clearTimeout(state.navSuppressTimer);
       if (e.key === 'ArrowLeft') { goToPage(state.currentPage + 1, true); } // RTL: left = next visually
       else if (e.key === 'ArrowRight') { goToPage(state.currentPage - 1, true); }
       else if (e.key === 'Home') { goToPage(1, true); }
@@ -574,6 +646,7 @@
 
   async function init() {
     try {
+      showLoading('جاري تحميل المصحف...');
       setStatus('جاري تحميل البيانات...');
       const [pages, surahs, juz] = await Promise.all([
         loadJSON('data/pages.json'),
@@ -633,6 +706,8 @@
       // preload first pages
       preloadAround(startPage, 3);
       setStatus(`جاهز • ${pt} صفحة`);
+      // Hide the loading overlay only once the first page is actually visible.
+      waitForPageImage(startPage, 12000).then(() => hideLoading());
 
       // register SW
       if ('serviceWorker' in navigator) {
@@ -640,6 +715,7 @@
       }
     } catch (err) {
       console.error(err);
+      hideLoading();
       setStatus('تعذر تحميل البيانات');
       els.pagesContainer.innerHTML = `<div class="pad muted">حدث خطأ أثناء تحميل التطبيق. تأكد من وجود ملفات data/ ثم أعد المحاولة.<br><small>${String(err.message || err)}</small></div>`;
     }

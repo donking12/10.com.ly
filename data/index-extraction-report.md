@@ -271,3 +271,31 @@ Downloaded images and OCR text (scratch, not part of the repo):
 * `/tmp/opencode/quran-pages/crop_0006_pg.png`, `crop_0007_pg.png`, `crop_0008_pg.png` — cropped page-number columns.
 
 Nothing in the existing project was deleted or modified; `data/pages.json`, `data/surahs.json` and `data/juz.json` are untouched.
+
+---
+
+## 9. Independent verification against the publisher's PDF
+
+After the extraction above, the official PDF of the same edition was located online:
+
+- **Source:** https://files.alislam.cloud/pdf/Holy-Quran-English.pdf
+- **Edition:** *The Holy Qur'an — Arabic Text and English Translation*, Maulawi Sher Ali, Khatt-e-Manzoor 2021, Islam International Publications (ISBN 978-1-84880-022-9).
+
+Its printed **CONTENTS** table matches the extracted surah start pages exactly, e.g.:
+
+| Surah | Printed | Image (startPage) |
+|---|---:|---:|
+| Al-Fatihah | 1 | 17 |
+| Al-Baqarah | 2 | 18 |
+| Al-e-Imran | 67 | 83 |
+| Al-Kahf | 413 | 429 |
+| Ya Sin | 640 | 656 |
+| Al-Mulk | 845 | 861 |
+| Al-Falaq / An-Nas | 941 | 957 |
+
+The official **List of Parts** also confirms the juz starts, with one correction to §5:
+
+- **Part 3 = printed page 56** (not 36). `data/juz.json` was corrected to `startPage: 72`.
+- All other parts match §5.
+
+This is an independent confirmation of both the **+16 offset** and the **surah start-page table**.
