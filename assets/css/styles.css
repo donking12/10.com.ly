@@ -200,8 +200,6 @@ code { background: rgba(0,0,0,.06); padding: 1px 5px; border-radius: 4px; }
   overflow: hidden;
   position: relative;
   min-height: 200px;
-  content-visibility: auto;
-  contain-intrinsic-size: 900px 1300px;
 }
 .page-wrap img {
   width: 100%;

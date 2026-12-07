@@ -9,6 +9,25 @@ A fast, mobile-friendly, open web reader for **The Holy Quran with English Trans
 - Website: https://10.com.ly/
 - Repository: https://github.com/donking12/10.com.ly
 
+## Page numbering (important)
+
+This edition's PDF/images include **16 front-matter pages** (cover, contents, forewords).
+Therefore:
+
+```
+image number = printed page + 16
+printed page = image number - 16
+```
+
+- Printed **page 1 = Al-Fatihah = image 17** (the app starts here).
+- Printed **page 66 = end of Al-Baqarah = image 82**.
+- Printed **page 67 = Ali 'Imran = image 83**.
+- Total reader pages: **1012** (images 17–1028).
+
+The UI, the page input, the hash (`#page=66`) and the surah/juz index all use **printed page numbers**. The 16 front-matter images are intentionally not shown in the reader.
+
+The surah start pages in `data/surahs.json` were extracted from the book's printed **CONTENTS** table (front matter, images 0005–0009) and cross-checked against chapter-heading pages. See `data/index-extraction-report.md`.
+
 ## Features
 
 - 📖 **1028 page images** (high-resolution scanned mushaf pages with English translation)

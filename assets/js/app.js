@@ -14,7 +14,18 @@
     drawerOpen: false,
     settingsOpen: false,
     rendered: new Set(),
+    navSuppress: false,
+    navSuppressTimer: null,
   };
+
+  // Images 1..16 are front matter (cover/contents/forewords).
+  // Image page 17 = printed page 1 = Al-Fatihah. So printed = image - 16.
+  const PRINTED_OFFSET = 16;
+  const FIRST_IMAGE_PAGE = PRINTED_OFFSET + 1; // image 17 = printed page 1 = Al-Fatihah
+  const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+  const toPrinted = (imagePage) => Math.max(1, imagePage - PRINTED_OFFSET);
+  const toImage = (printedPage) => clamp(printedPage + PRINTED_OFFSET, FIRST_IMAGE_PAGE, state.totalPages || (printedPage + PRINTED_OFFSET));
+  const printedTotal = () => Math.max(1, (state.totalPages || PRINTED_OFFSET) - PRINTED_OFFSET);
 
   // ---------- Elements ----------
   const $ = (id) => document.getElementById(id);
@@ -59,7 +70,6 @@
   };
 
   // ---------- Utilities ----------
-  const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
   const pad3 = (n) => String(n).padStart(4, '0');
 
   function setStatus(msg) {
@@ -84,18 +94,15 @@
     } catch (_) { return null; }
   }
 
+  // Hash stores the PRINTED page number (page 1 = Al-Fatihah), so URLs match the book.
   function getPageFromHash() {
     const m = location.hash.match(/page=(\d+)/i);
     return m ? parseInt(m[1], 10) : null;
   }
 
-  function setHashPage(n, replace) {
-    const hash = `#page=${n}`;
-    if (replace) {
-      history.replaceState(null, '', hash);
-    } else {
-      history.replaceState(null, '', hash);
-    }
+  function setHashPage(imagePage, replace) {
+    const hash = `#page=${toPrinted(imagePage)}`;
+    history.replaceState(null, '', hash);
   }
 
   // Use Blogger sizing param to serve lighter images when zoom is low.
@@ -155,12 +162,13 @@
 
     const skel = document.createElement('div');
     skel.className = 'page-skeleton';
-    skel.textContent = `صفحة ${n}`;
+    skel.textContent = n > PRINTED_OFFSET ? `صفحة ${n - PRINTED_OFFSET}` : '';
     wrap.appendChild(skel);
 
     const badge = document.createElement('div');
     badge.className = 'page-badge';
-    badge.textContent = `Page ${n}`;
+    if (n > PRINTED_OFFSET) badge.textContent = `Page ${n - PRINTED_OFFSET}`;
+    else badge.style.display = 'none';
     wrap.appendChild(badge);
 
     return wrap;
@@ -169,7 +177,9 @@
   function renderAllShells() {
     els.pagesContainer.innerHTML = '';
     const frag = document.createDocumentFragment();
-    for (let i = 0; i < state.pages.length; i++) {
+    // Skip the 16 front-matter images (cover/contents/forewords) in the reader;
+    // the reader starts at printed page 1 (image 17).
+    for (let i = PRINTED_OFFSET; i < state.pages.length; i++) {
       frag.appendChild(buildPageShell(i));
     }
     els.pagesContainer.appendChild(frag);
@@ -198,7 +208,7 @@
       }, { once: true });
       img.addEventListener('error', () => {
         const sk = wrap.querySelector('.page-skeleton');
-        if (sk) sk.textContent = `تعذر تحميل الصفحة ${n} - اضغط لإعادة المحاولة`;
+        if (sk) sk.textContent = `تعذر تحميل الصفحة ${toPrinted(n)} - اضغط لإعادة المحاولة`;
         sk.style.cursor = 'pointer';
         sk.onclick = () => { sk.textContent = `جاري إعادة التحميل...`; img.src = imageUrlFor(base, state.zoom) + (imageUrlFor(base, state.zoom).includes('?') ? '&' : '?') + 'r=' + Date.now(); };
       });
@@ -229,7 +239,7 @@
         if (wrap && !wrap.querySelector('.page-skeleton')) {
           const skel = document.createElement('div');
           skel.className = 'page-skeleton';
-          skel.textContent = `صفحة ${p}`;
+          skel.textContent = p > PRINTED_OFFSET ? `صفحة ${p - PRINTED_OFFSET}` : '';
           wrap.insertBefore(skel, wrap.querySelector('.page-badge'));
         }
         state.rendered.delete(p);
@@ -240,10 +250,11 @@
   // ---------- Navigation / Current page ----------
   function setCurrentPage(n, opts = {}) {
     const { scroll = false, preload = true, syncInput = true } = opts;
-    state.currentPage = clamp(n, 1, state.totalPages);
-    if (els.currentPageBadge) els.currentPageBadge.textContent = String(state.currentPage);
-    if (syncInput && els.pageInput) els.pageInput.value = String(state.currentPage);
-    if (els.drawerPageInput) els.drawerPageInput.value = String(state.currentPage);
+    state.currentPage = clamp(n, FIRST_IMAGE_PAGE, state.totalPages);
+    const printed = toPrinted(state.currentPage);
+    if (els.currentPageBadge) els.currentPageBadge.textContent = String(printed);
+    if (syncInput && els.pageInput) els.pageInput.value = String(printed);
+    if (els.drawerPageInput) els.drawerPageInput.value = String(printed);
     setHashPage(state.currentPage, true);
     savePrefs();
 
@@ -255,7 +266,7 @@
       if (preload) preloadAround(state.currentPage, 2);
       if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
-      if (scroll) scrollToPage(state.currentPage);
+      if (scroll) scrollToPage(state.currentPage, 'auto');
       if (preload) {
         preloadAround(state.currentPage, 3);
         // unload far pages to keep memory stable on mobile live session
@@ -264,19 +275,29 @@
     }
   }
 
-  function scrollToPage(n) {
+  function scrollToPage(n, behavior = 'smooth') {
     const el = document.getElementById(`page-${n}`);
     if (el) {
       const headerH = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--header-h'), 10) || 68;
       const top = el.getBoundingClientRect().top + window.scrollY - headerH - 16;
-      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+      window.scrollTo({ top: Math.max(0, top), behavior });
     }
   }
 
   function goToPage(n, scroll = true) {
-    n = clamp(parseInt(n, 10) || 1, 1, state.totalPages);
+    n = clamp(parseInt(n, 10) || FIRST_IMAGE_PAGE, FIRST_IMAGE_PAGE, state.totalPages);
+    // Prevent the intersection observer from overwriting the target while we jump.
+    state.navSuppress = true;
+    clearTimeout(state.navSuppressTimer);
+    state.navSuppressTimer = setTimeout(() => { state.navSuppress = false; }, 1200);
     setCurrentPage(n, { scroll, preload: true, syncInput: true });
     closeDrawer();
+  }
+
+  // User-facing page numbers are printed book pages (1 = Al-Fatihah).
+  function goToPrintedPage(p, scroll = true) {
+    const printed = clamp(parseInt(p, 10) || 1, 1, printedTotal());
+    goToPage(toImage(printed), scroll);
   }
 
   function observeCurrentPage() {
@@ -289,12 +310,14 @@
         if (!best || e.intersectionRatio > best.intersectionRatio) best = e;
       }
       if (best) {
+        if (state.navSuppress) return;
         const n = parseInt(best.target.dataset.page, 10);
         if (n && n !== state.currentPage) {
           state.currentPage = n;
-          if (els.currentPageBadge) els.currentPageBadge.textContent = String(n);
-          if (els.pageInput && document.activeElement !== els.pageInput) els.pageInput.value = String(n);
-          if (els.drawerPageInput && document.activeElement !== els.drawerPageInput) els.drawerPageInput.value = String(n);
+          const printed = toPrinted(n);
+          if (els.currentPageBadge) els.currentPageBadge.textContent = String(printed);
+          if (els.pageInput && document.activeElement !== els.pageInput) els.pageInput.value = String(printed);
+          if (els.drawerPageInput && document.activeElement !== els.drawerPageInput) els.drawerPageInput.value = String(printed);
           setHashPage(n, true);
           savePrefs();
           preloadAround(n, 3);
@@ -325,7 +348,8 @@
     state._lazyObserver = io;
   }
   // ---------- Mode ----------
-  function applyMode(mode) {
+  function applyMode(mode, opts = {}) {
+    const shouldScroll = opts.scroll !== false;
     state.mode = mode;
     els.readerViewport.classList.toggle('mode-single', mode === 'single');
     els.readerViewport.classList.toggle('mode-continuous', mode === 'continuous');
@@ -333,12 +357,11 @@
       document.querySelectorAll('.page-wrap').forEach(w => w.classList.toggle('active', parseInt(w.dataset.page,10) === state.currentPage));
       loadImageForPage(state.currentPage);
       preloadAround(state.currentPage, 2);
-      window.scrollTo({ top: 0 });
+      if (shouldScroll) window.scrollTo({ top: 0 });
     } else {
       document.querySelectorAll('.page-wrap.active').forEach(w => w.classList.remove('active'));
       preloadAround(state.currentPage, 3);
-      // scroll to current
-      setTimeout(() => scrollToPage(state.currentPage), 50);
+      if (shouldScroll) setTimeout(() => scrollToPage(state.currentPage, 'auto'), 50);
     }
     savePrefs();
   }
@@ -376,7 +399,8 @@
       return;
     }
     els.surahList.innerHTML = items.map(s => {
-      const start = s.startPage ? `<span class="go">ص ${s.startPage}</span>` : `<span>—</span>`;
+      const printed = s.printedPage || (s.startPage ? toPrinted(s.startPage) : null);
+      const start = printed ? `<span class="go">ص ${printed}</span>` : `<span>—</span>`;
       const safeName = s.name_en.replace(/"/g,'&quot;');
       return `
         <button class="surah-item" data-surah="${s.number}" data-start="${s.startPage || ''}">
@@ -396,38 +420,41 @@
           goToPage(start, true);
         } else {
           // No mapped start page yet - prompt user to jump manually
-          const n = prompt('لم يتم تعيين صفحة بداية هذه السورة بعد لهذه النسخة.\nأدخل رقم الصفحة يدويًا (1 - ' + state.totalPages + '):', String(state.currentPage));
-          if (n) goToPage(parseInt(n,10), true);
+          const n = prompt('لم يتم تعيين صفحة بداية هذه السورة بعد لهذه النسخة.\nأدخل رقم الصفحة المطبوعة (1 - ' + printedTotal() + '):', String(toPrinted(state.currentPage)));
+          if (n) goToPrintedPage(parseInt(n,10), true);
         }
       });
     });
   }
 
   function renderJuzList() {
-    els.juzList.innerHTML = state.juz.map(j => `
+    els.juzList.innerHTML = state.juz.map(j => {
+      const printed = j.printedPage || (j.startPage ? toPrinted(j.startPage) : null);
+      return `
       <button class="juz-item" data-page="${j.startPage}">
         <span class="j">${j.name}</span>
-        <span class="p">صفحة ${j.startPage}</span>
-      </button>
-    `).join('');
+        <span class="p">صفحة ${printed}</span>
+      </button>`;
+    }).join('');
     els.juzList.querySelectorAll('.juz-item').forEach(btn => {
       btn.addEventListener('click', () => goToPage(parseInt(btn.dataset.page,10), true));
     });
   }
 
   function renderPageGrid() {
-    // Show quick buttons (every 10 pages) to avoid huge DOM
+    // Show quick buttons (every 10 printed pages) to avoid huge DOM
     const frag = document.createDocumentFragment();
-    const makeBtn = (n, label) => {
+    const total = printedTotal();
+    const makeBtn = (p, label) => {
       const b = document.createElement('button');
-      b.textContent = label || String(n);
-      b.dataset.page = String(n);
-      b.addEventListener('click', () => goToPage(n, true));
+      b.textContent = label || String(p);
+      b.dataset.page = String(p);
+      b.addEventListener('click', () => goToPrintedPage(p, true));
       return b;
     };
     frag.appendChild(makeBtn(1, '1'));
-    for (let n = 10; n <= state.totalPages; n += 10) frag.appendChild(makeBtn(n));
-    if (state.totalPages % 10 !== 0) frag.appendChild(makeBtn(state.totalPages, String(state.totalPages)));
+    for (let p = 10; p <= total; p += 10) frag.appendChild(makeBtn(p));
+    if (total % 10 !== 0) frag.appendChild(makeBtn(total, String(total)));
     els.pageGrid.innerHTML = '';
     els.pageGrid.appendChild(frag);
   }
@@ -448,12 +475,12 @@
     els.btnPrev.addEventListener('click', () => goToPage(state.currentPage - 1, true));
     els.btnNext.addEventListener('click', () => goToPage(state.currentPage + 1, true));
 
-    els.btnGo.addEventListener('click', () => goToPage(els.pageInput.value, true));
-    els.pageInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') goToPage(els.pageInput.value, true); });
-    els.pageInput.addEventListener('change', () => goToPage(els.pageInput.value, true));
+    els.btnGo.addEventListener('click', () => goToPrintedPage(els.pageInput.value, true));
+    els.pageInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') goToPrintedPage(els.pageInput.value, true); });
+    els.pageInput.addEventListener('change', () => goToPrintedPage(els.pageInput.value, true));
 
-    els.btnDrawerGo.addEventListener('click', () => goToPage(els.drawerPageInput.value, true));
-    els.drawerPageInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') goToPage(els.drawerPageInput.value, true); });
+    els.btnDrawerGo.addEventListener('click', () => goToPrintedPage(els.drawerPageInput.value, true));
+    els.drawerPageInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') goToPrintedPage(els.drawerPageInput.value, true); });
 
     els.btnIndex.addEventListener('click', toggleDrawer);
     els.btnCloseDrawer.addEventListener('click', closeDrawer);
@@ -487,7 +514,10 @@
 
     window.addEventListener('hashchange', () => {
       const p = getPageFromHash();
-      if (p && p !== state.currentPage) setCurrentPage(p, { scroll: true, preload: true, syncInput: true });
+      if (p) {
+        const img = toImage(clamp(p, 1, printedTotal()));
+        if (img !== state.currentPage) setCurrentPage(img, { scroll: true, preload: true, syncInput: true });
+      }
     });
 
     document.addEventListener('keydown', (e) => {
@@ -535,7 +565,7 @@
     const hashPage = getPageFromHash();
     if (hashPage) return; // URL takes precedence
     if (prefs && prefs.lastPage && prefs.lastPage > 1 && prefs.lastPage <= state.totalPages) {
-      els.resumePageLabel.textContent = `صفحة ${prefs.lastPage}`;
+      els.resumePageLabel.textContent = `صفحة ${toPrinted(prefs.lastPage)}`;
       els.resumeBanner.classList.remove('hidden');
       els.btnResume.onclick = () => { els.resumeBanner.classList.add('hidden'); goToPage(prefs.lastPage, true); };
       els.btnDismissResume.onclick = () => { els.resumeBanner.classList.add('hidden'); setCurrentPage(1, { scroll: false, preload: true }); };
@@ -555,11 +585,12 @@
       state.juz = (juz && juz.length) ? juz : [];
       state.totalPages = pages.length;
 
-      els.totalPageBadge.textContent = String(state.totalPages);
-      els.pageTotal.textContent = `/ ${state.totalPages}`;
-      els.pageInput.max = String(state.totalPages);
-      els.drawerPageInput.max = String(state.totalPages);
-      els.drawerTotal.textContent = String(state.totalPages);
+      const pt = printedTotal();
+      els.totalPageBadge.textContent = String(pt);
+      els.pageTotal.textContent = `/ ${pt}`;
+      els.pageInput.max = String(pt);
+      els.drawerPageInput.max = String(pt);
+      els.drawerTotal.textContent = String(pt);
 
       // prefs
       const prefs = loadPrefs();
@@ -580,22 +611,28 @@
       bindEvents();
       setupLazyLoader();
 
-      // start page
+      // start page (hash holds the printed page number, e.g. #page=1 = Al-Fatihah)
       const hashPage = getPageFromHash();
-      const startPage = (hashPage && hashPage >= 1 && hashPage <= state.totalPages)
-        ? hashPage
-        : 1;
+      const startPage = (hashPage && hashPage >= 1 && hashPage <= pt)
+        ? toImage(hashPage)
+        : toImage(1);
 
-      applyMode(state.mode);
       setCurrentPage(startPage, { scroll: false, preload: true, syncInput: true });
+      applyMode(state.mode, { scroll: false });
       observeCurrentPage();
+      if (startPage > FIRST_IMAGE_PAGE) {
+        scrollToPage(startPage, 'auto');
+        requestAnimationFrame(() => requestAnimationFrame(() => scrollToPage(startPage, 'auto')));
+        setTimeout(() => scrollToPage(startPage, 'auto'), 350);
+      } else {
+        window.scrollTo(0, 0);
+      }
 
       if (!hashPage) showResumeIfNeeded();
-      else if (startPage > 1) scrollToPage(startPage);
 
       // preload first pages
       preloadAround(startPage, 3);
-      setStatus(`جاهز • ${state.totalPages} صفحة`);
+      setStatus(`جاهز • ${pt} صفحة`);
 
       // register SW
       if ('serviceWorker' in navigator) {
