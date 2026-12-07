@@ -2,10 +2,12 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <title>The Holy Quran with English Translation | المصحف مع الترجمة الإنجليزية</title>
   <meta name="description" content="مصحف إلكتروني احترافي لقراءة القرآن الكريم مع الترجمة الإنجليزية - تصفح سريع، وضع ليلي، فهرس سور، وحفظ آخر موضع قراءة." />
   <meta name="theme-color" content="#0f766e" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="format-detection" content="telephone=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta property="og:title" content="The Holy Quran with English Translation" />
@@ -18,7 +20,7 @@
   <link rel="preconnect" href="https://blogger.googleusercontent.com" crossorigin />
   <link rel="dns-prefetch" href="https://blogger.googleusercontent.com" />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=16" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=20" />
 </head>
 <body class="theme-light">
   <div id="loadingOverlay" class="loading-overlay hidden" role="status" aria-live="polite">
@@ -63,12 +65,15 @@
       <div class="menu-divider"></div>
       <div class="menu-title">عرض الصفحات</div>
       <button class="menu-item" id="btnModeSingle">صفحة واحدة (الافتراضي)</button>
-      <button class="menu-item" id="btnModeContinuous">تمرير متواصل</button>
+      <button class="menu-item" id="btnModeContinuous">تمرير متواصل (تجريبي)</button>
       <div class="menu-divider"></div>
-      <a class="menu-item" id="btnDownloadPdf" href="https://archive.org/download/The_Holy_Quran_King_Fahd_English_Translation/The_Holy_Quran_King_Fahd_English_Translation.pdf" target="_blank" rel="noopener">
-        تنزيل نسخة PDF (King Fahd)
+      <button class="menu-item" id="btnInstall" hidden>📲 تثبيت التطبيق على الجهاز</button>
+      <p class="menu-note" id="iosInstallHint" hidden>للآيفون/السفاري: اضغط زر المشاركة ← «إضافة إلى الشاشة الرئيسية».</p>
+      <div class="menu-divider"></div>
+      <a class="menu-item" id="btnDownloadPdf" href="https://files.alislam.cloud/pdf/Holy-Quran-English.pdf" target="_blank" rel="noopener">
+        تنزيل نسخة PDF (نفس الطبعة)
       </a>
-      <p class="menu-note">ملاحظة: ملف PDF خارجي من أرشيف الإنترنت (قد يختلف ترقيمه عن صور هذه النسخة).</p>
+      <p class="menu-note">ملف PDF الرسمي لنفس الطبعة (Sher Ali – 2021) من موقع الناشر.</p>
     </div>
   </header>
 
@@ -171,6 +176,6 @@
     <div class="noscript">هذا التطبيق يحتاج تفعيل JavaScript لعرض صفحات المصحف.</div>
   </noscript>
 
-  <script src="assets/js/app.js?v=16" defer></script>
+  <script src="assets/js/app.js?v=20" defer></script>
 </body>
 </html>

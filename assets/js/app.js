@@ -452,12 +452,14 @@
     els.indexDrawer.classList.add('open');
     els.drawerOverlay.classList.add('open');
     els.indexDrawer.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('drawer-open');
     state.drawerOpen = true;
   }
   function closeDrawer() {
     els.indexDrawer.classList.remove('open');
     els.drawerOverlay.classList.remove('open');
     els.indexDrawer.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('drawer-open');
     state.drawerOpen = false;
   }
   function toggleDrawer() { state.drawerOpen ? closeDrawer() : openDrawer(); }
@@ -552,6 +554,40 @@
       });
     });
   }
+
+  // ---------- PWA install prompt ----------
+  function setupInstallPrompt() {
+    const btn = $('btnInstall');
+    const hint = $('iosInstallHint');
+    let deferred = null;
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferred = e;
+      if (btn) btn.hidden = false;
+    });
+
+    if (btn) {
+      btn.addEventListener('click', async () => {
+        if (!deferred) return;
+        deferred.prompt();
+        try { await deferred.userChoice; } catch (_) {}
+        deferred = null;
+        btn.hidden = true;
+        closeSettings();
+      });
+    }
+
+    window.addEventListener('appinstalled', () => {
+      deferred = null;
+      if (btn) btn.hidden = true;
+    });
+
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    if (isIOS && !standalone && hint) hint.hidden = false;
+  }
+
   // ---------- Events ----------
   function bindEvents() {
     // Manual interaction means the user is scrolling: let the observer track pages again.
@@ -584,6 +620,8 @@
     document.querySelectorAll('[data-theme]').forEach(btn => {
       btn.addEventListener('click', () => { applyTheme(btn.dataset.theme); closeSettings(); });
     });
+
+    setupInstallPrompt();
 
     els.btnModeSingle.addEventListener('click', () => { applyMode('single', { user: true }); closeSettings(); });
     els.btnModeContinuous.addEventListener('click', () => { applyMode('continuous', { user: true }); closeSettings(); });
