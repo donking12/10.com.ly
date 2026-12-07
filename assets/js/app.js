@@ -135,6 +135,9 @@
 
   // Hash stores the PRINTED page number (page 1 = Al-Fatihah), so URLs match the book.
   function getPageFromHash() {
+    // Support both /?page=66 (SEO static pages) and /#page=66.
+    const qp = new URLSearchParams(location.search).get('page');
+    if (qp && /^\d+$/.test(qp)) return parseInt(qp, 10);
     const m = location.hash.match(/page=(\d+)/i);
     return m ? parseInt(m[1], 10) : null;
   }
