@@ -1,9 +1,9 @@
-const CACHE_NAME = 'quran-en-shell-v10';
+const CACHE_NAME = 'quran-en-shell-v12';
 const SHELL = [
   './',
   './index.html',
-  './assets/css/styles.css?v=10',
-  './assets/js/app.js?v=10',
+  './assets/css/styles.css?v=12',
+  './assets/js/app.js?v=12',
   './data/pages.json',
   './data/surahs.json',
   './data/juz.json',
@@ -27,8 +27,21 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  // App shell: cache-first
+  // Same-origin requests.
   if (url.origin === location.origin) {
+    // Data files change often: network-first, fall back to cache offline.
+    if (url.pathname.includes('/data/')) {
+      event.respondWith(
+        fetch(req).then(resp => {
+          const copy = resp.clone();
+          caches.open(CACHE_NAME).then(c => c.put(req, copy));
+          return resp;
+        }).catch(() => caches.match(req))
+      );
+      return;
+    }
+
+    // App shell: cache-first
     event.respondWith(
       caches.match(req).then(cached => cached || fetch(req).then(resp => {
         const copy = resp.clone();

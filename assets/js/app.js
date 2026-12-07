@@ -294,7 +294,7 @@
 
   // ---------- Navigation / Current page ----------
   function setCurrentPage(n, opts = {}) {
-    const { scroll = false, preload = true, syncInput = true } = opts;
+    const { scroll = false, preload = true, syncInput = true, anchor = 0 } = opts;
     state.currentPage = clamp(n, FIRST_IMAGE_PAGE, state.totalPages);
     const printed = toPrinted(state.currentPage);
     if (els.currentPageBadge) els.currentPageBadge.textContent = String(printed);
@@ -311,7 +311,7 @@
       if (preload) preloadAround(state.currentPage, 2);
       if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
-      if (scroll) scrollToPage(state.currentPage, 'auto');
+      if (scroll) scrollToPage(state.currentPage, 'auto', anchor);
       if (preload) {
         preloadAround(state.currentPage, 3);
         // unload far pages to keep memory stable on mobile live session
@@ -319,16 +319,17 @@
     }
   }
 
-  function scrollToPage(n, behavior = 'smooth') {
+  function scrollToPage(n, behavior = 'smooth', anchor = 0) {
     const el = document.getElementById(`page-${n}`);
     if (el) {
       const headerH = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--header-h'), 10) || 68;
-      const top = el.getBoundingClientRect().top + window.scrollY - headerH - 16;
+      const extra = anchor > 0 ? anchor * el.offsetHeight : 0;
+      const top = el.getBoundingClientRect().top + window.scrollY + extra - headerH - 16;
       window.scrollTo({ top: Math.max(0, top), behavior });
     }
   }
 
-  function goToPage(n, scroll = true) {
+  function goToPage(n, scroll = true, anchor = 0) {
     n = clamp(parseInt(n, 10) || FIRST_IMAGE_PAGE, FIRST_IMAGE_PAGE, state.totalPages);
     // Prevent the intersection observer from overwriting the target while we jump.
     state.navSuppress = true;
@@ -340,7 +341,7 @@
     const alreadyLoaded = img && img.dataset.loaded === '1';
     if (!alreadyLoaded) showLoading(`جاري تحميل الصفحة ${toPrinted(n)}...`);
 
-    setCurrentPage(n, { scroll, preload: true, syncInput: true });
+    setCurrentPage(n, { scroll, preload: true, syncInput: true, anchor });
 
     if (!alreadyLoaded) {
       waitForPageImage(n).then(() => {
@@ -358,9 +359,9 @@
   }
 
   // User-facing page numbers are printed book pages (1 = Al-Fatihah).
-  function goToPrintedPage(p, scroll = true) {
+  function goToPrintedPage(p, scroll = true, anchor = 0) {
     const printed = clamp(parseInt(p, 10) || 1, 1, printedTotal());
-    goToPage(toImage(printed), scroll);
+    goToPage(toImage(printed), scroll, anchor);
   }
 
   function observeCurrentPage() {
@@ -465,7 +466,7 @@
       const start = printed ? `<span class="go">ص ${printed}</span>` : `<span>—</span>`;
       const safeName = s.name_en.replace(/"/g,'&quot;');
       return `
-        <button class="surah-item" data-surah="${s.number}" data-start="${s.startPage || ''}">
+        <button class="surah-item" data-surah="${s.number}" data-start="${s.startPage || ''}" data-anchor="${s.anchor || 0}">
           <span class="surah-num">${s.number}</span>
           <span class="surah-names">
             <span class="surah-name-ar">${s.name_ar}</span>
@@ -479,7 +480,8 @@
       btn.addEventListener('click', () => {
         const start = parseInt(btn.dataset.start, 10);
         if (start) {
-          goToPage(start, true);
+          const anchor = parseFloat(btn.dataset.anchor) || 0;
+          goToPage(start, true, anchor);
         } else {
           // No mapped start page yet - prompt user to jump manually
           const n = prompt('لم يتم تعيين صفحة بداية هذه السورة بعد لهذه النسخة.\nأدخل رقم الصفحة المطبوعة (1 - ' + printedTotal() + '):', String(toPrinted(state.currentPage)));

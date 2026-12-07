@@ -7,7 +7,8 @@
     "ayahs": 7,
     "type": "Meccan",
     "startPage": 17,
-    "printedPage": 1
+    "printedPage": 1,
+    "anchor": 0
   },
   {
     "number": 2,
@@ -17,7 +18,8 @@
     "ayahs": 286,
     "type": "Medinan",
     "startPage": 18,
-    "printedPage": 2
+    "printedPage": 2,
+    "anchor": 0
   },
   {
     "number": 3,
@@ -27,7 +29,8 @@
     "ayahs": 200,
     "type": "Medinan",
     "startPage": 83,
-    "printedPage": 67
+    "printedPage": 67,
+    "anchor": 0
   },
   {
     "number": 4,
@@ -37,7 +40,8 @@
     "ayahs": 176,
     "type": "Medinan",
     "startPage": 121,
-    "printedPage": 105
+    "printedPage": 105,
+    "anchor": 0
   },
   {
     "number": 5,
@@ -47,7 +51,8 @@
     "ayahs": 120,
     "type": "Medinan",
     "startPage": 162,
-    "printedPage": 146
+    "printedPage": 146,
+    "anchor": 0
   },
   {
     "number": 6,
@@ -57,7 +62,8 @@
     "ayahs": 165,
     "type": "Meccan",
     "startPage": 191,
-    "printedPage": 175
+    "printedPage": 175,
+    "anchor": 0
   },
   {
     "number": 7,
@@ -67,7 +73,8 @@
     "ayahs": 206,
     "type": "Meccan",
     "startPage": 223,
-    "printedPage": 207
+    "printedPage": 207,
+    "anchor": 0
   },
   {
     "number": 8,
@@ -77,7 +84,8 @@
     "ayahs": 75,
     "type": "Medinan",
     "startPage": 259,
-    "printedPage": 243
+    "printedPage": 243,
+    "anchor": 0
   },
   {
     "number": 9,
@@ -87,7 +95,8 @@
     "ayahs": 129,
     "type": "Medinan",
     "startPage": 273,
-    "printedPage": 257
+    "printedPage": 257,
+    "anchor": 0
   },
   {
     "number": 10,
@@ -97,7 +106,8 @@
     "ayahs": 109,
     "type": "Meccan",
     "startPage": 300,
-    "printedPage": 284
+    "printedPage": 284,
+    "anchor": 0
   },
   {
     "number": 11,
@@ -107,7 +117,8 @@
     "ayahs": 123,
     "type": "Meccan",
     "startPage": 321,
-    "printedPage": 305
+    "printedPage": 305,
+    "anchor": 0
   },
   {
     "number": 12,
@@ -117,7 +128,8 @@
     "ayahs": 111,
     "type": "Meccan",
     "startPage": 342,
-    "printedPage": 326
+    "printedPage": 326,
+    "anchor": 0
   },
   {
     "number": 13,
@@ -127,7 +139,8 @@
     "ayahs": 43,
     "type": "Medinan",
     "startPage": 362,
-    "printedPage": 346
+    "printedPage": 346,
+    "anchor": 0
   },
   {
     "number": 14,
@@ -137,7 +150,8 @@
     "ayahs": 52,
     "type": "Meccan",
     "startPage": 371,
-    "printedPage": 355
+    "printedPage": 355,
+    "anchor": 0
   },
   {
     "number": 15,
@@ -147,7 +161,8 @@
     "ayahs": 99,
     "type": "Meccan",
     "startPage": 381,
-    "printedPage": 365
+    "printedPage": 365,
+    "anchor": 0
   },
   {
     "number": 16,
@@ -157,7 +172,8 @@
     "ayahs": 128,
     "type": "Meccan",
     "startPage": 391,
-    "printedPage": 375
+    "printedPage": 375,
+    "anchor": 0
   },
   {
     "number": 17,
@@ -167,7 +183,8 @@
     "ayahs": 111,
     "type": "Meccan",
     "startPage": 412,
-    "printedPage": 396
+    "printedPage": 396,
+    "anchor": 0
   },
   {
     "number": 18,
@@ -177,7 +194,8 @@
     "ayahs": 110,
     "type": "Meccan",
     "startPage": 429,
-    "printedPage": 413
+    "printedPage": 413,
+    "anchor": 0
   },
   {
     "number": 19,
@@ -187,7 +205,8 @@
     "ayahs": 98,
     "type": "Meccan",
     "startPage": 447,
-    "printedPage": 431
+    "printedPage": 431,
+    "anchor": 0
   },
   {
     "number": 20,
@@ -197,7 +216,8 @@
     "ayahs": 135,
     "type": "Meccan",
     "startPage": 458,
-    "printedPage": 442
+    "printedPage": 442,
+    "anchor": 0
   },
   {
     "number": 21,
@@ -207,7 +227,8 @@
     "ayahs": 112,
     "type": "Meccan",
     "startPage": 474,
-    "printedPage": 458
+    "printedPage": 458,
+    "anchor": 0
   },
   {
     "number": 22,
@@ -217,7 +238,8 @@
     "ayahs": 78,
     "type": "Medinan",
     "startPage": 489,
-    "printedPage": 473
+    "printedPage": 473,
+    "anchor": 0
   },
   {
     "number": 23,
@@ -227,7 +249,8 @@
     "ayahs": 118,
     "type": "Meccan",
     "startPage": 503,
-    "printedPage": 487
+    "printedPage": 487,
+    "anchor": 0
   },
   {
     "number": 24,
@@ -237,7 +260,8 @@
     "ayahs": 64,
     "type": "Medinan",
     "startPage": 516,
-    "printedPage": 500
+    "printedPage": 500,
+    "anchor": 0
   },
   {
     "number": 25,
@@ -247,7 +271,8 @@
     "ayahs": 77,
     "type": "Meccan",
     "startPage": 531,
-    "printedPage": 515
+    "printedPage": 515,
+    "anchor": 0
   },
   {
     "number": 26,
@@ -257,7 +282,8 @@
     "ayahs": 227,
     "type": "Meccan",
     "startPage": 542,
-    "printedPage": 526
+    "printedPage": 526,
+    "anchor": 0
   },
   {
     "number": 27,
@@ -267,7 +293,8 @@
     "ayahs": 93,
     "type": "Meccan",
     "startPage": 559,
-    "printedPage": 543
+    "printedPage": 543,
+    "anchor": 0
   },
   {
     "number": 28,
@@ -277,7 +304,8 @@
     "ayahs": 88,
     "type": "Meccan",
     "startPage": 573,
-    "printedPage": 557
+    "printedPage": 557,
+    "anchor": 0
   },
   {
     "number": 29,
@@ -287,7 +315,8 @@
     "ayahs": 69,
     "type": "Meccan",
     "startPage": 589,
-    "printedPage": 573
+    "printedPage": 573,
+    "anchor": 0
   },
   {
     "number": 30,
@@ -297,7 +326,8 @@
     "ayahs": 60,
     "type": "Meccan",
     "startPage": 601,
-    "printedPage": 585
+    "printedPage": 585,
+    "anchor": 0
   },
   {
     "number": 31,
@@ -307,7 +337,8 @@
     "ayahs": 34,
     "type": "Meccan",
     "startPage": 611,
-    "printedPage": 595
+    "printedPage": 595,
+    "anchor": 0
   },
   {
     "number": 32,
@@ -317,7 +348,8 @@
     "ayahs": 30,
     "type": "Meccan",
     "startPage": 617,
-    "printedPage": 601
+    "printedPage": 601,
+    "anchor": 0
   },
   {
     "number": 33,
@@ -327,7 +359,8 @@
     "ayahs": 73,
     "type": "Medinan",
     "startPage": 622,
-    "printedPage": 606
+    "printedPage": 606,
+    "anchor": 0
   },
   {
     "number": 34,
@@ -337,7 +370,8 @@
     "ayahs": 54,
     "type": "Meccan",
     "startPage": 637,
-    "printedPage": 621
+    "printedPage": 621,
+    "anchor": 0
   },
   {
     "number": 35,
@@ -347,7 +381,8 @@
     "ayahs": 45,
     "type": "Meccan",
     "startPage": 647,
-    "printedPage": 631
+    "printedPage": 631,
+    "anchor": 0
   },
   {
     "number": 36,
@@ -357,7 +392,8 @@
     "ayahs": 83,
     "type": "Meccan",
     "startPage": 656,
-    "printedPage": 640
+    "printedPage": 640,
+    "anchor": 0
   },
   {
     "number": 37,
@@ -367,7 +403,8 @@
     "ayahs": 182,
     "type": "Meccan",
     "startPage": 666,
-    "printedPage": 650
+    "printedPage": 650,
+    "anchor": 0
   },
   {
     "number": 38,
@@ -377,7 +414,8 @@
     "ayahs": 88,
     "type": "Meccan",
     "startPage": 679,
-    "printedPage": 663
+    "printedPage": 663,
+    "anchor": 0
   },
   {
     "number": 39,
@@ -387,7 +425,8 @@
     "ayahs": 75,
     "type": "Meccan",
     "startPage": 689,
-    "printedPage": 673
+    "printedPage": 673,
+    "anchor": 0
   },
   {
     "number": 40,
@@ -397,7 +436,8 @@
     "ayahs": 85,
     "type": "Meccan",
     "startPage": 702,
-    "printedPage": 686
+    "printedPage": 686,
+    "anchor": 0
   },
   {
     "number": 41,
@@ -407,7 +447,8 @@
     "ayahs": 54,
     "type": "Meccan",
     "startPage": 716,
-    "printedPage": 700
+    "printedPage": 700,
+    "anchor": 0
   },
   {
     "number": 42,
@@ -417,7 +458,8 @@
     "ayahs": 53,
     "type": "Meccan",
     "startPage": 726,
-    "printedPage": 710
+    "printedPage": 710,
+    "anchor": 0
   },
   {
     "number": 43,
@@ -427,7 +469,8 @@
     "ayahs": 89,
     "type": "Meccan",
     "startPage": 736,
-    "printedPage": 720
+    "printedPage": 720,
+    "anchor": 0
   },
   {
     "number": 44,
@@ -437,7 +480,8 @@
     "ayahs": 59,
     "type": "Meccan",
     "startPage": 747,
-    "printedPage": 731
+    "printedPage": 731,
+    "anchor": 0
   },
   {
     "number": 45,
@@ -447,7 +491,8 @@
     "ayahs": 37,
     "type": "Meccan",
     "startPage": 752,
-    "printedPage": 736
+    "printedPage": 736,
+    "anchor": 0
   },
   {
     "number": 46,
@@ -457,7 +502,8 @@
     "ayahs": 35,
     "type": "Meccan",
     "startPage": 758,
-    "printedPage": 742
+    "printedPage": 742,
+    "anchor": 0
   },
   {
     "number": 47,
@@ -467,7 +513,8 @@
     "ayahs": 38,
     "type": "Medinan",
     "startPage": 765,
-    "printedPage": 749
+    "printedPage": 749,
+    "anchor": 0
   },
   {
     "number": 48,
@@ -477,7 +524,8 @@
     "ayahs": 29,
     "type": "Medinan",
     "startPage": 772,
-    "printedPage": 756
+    "printedPage": 756,
+    "anchor": 0
   },
   {
     "number": 49,
@@ -487,7 +535,8 @@
     "ayahs": 18,
     "type": "Medinan",
     "startPage": 779,
-    "printedPage": 763
+    "printedPage": 763,
+    "anchor": 0
   },
   {
     "number": 50,
@@ -497,7 +546,8 @@
     "ayahs": 45,
     "type": "Meccan",
     "startPage": 783,
-    "printedPage": 767
+    "printedPage": 767,
+    "anchor": 0
   },
   {
     "number": 51,
@@ -507,7 +557,8 @@
     "ayahs": 60,
     "type": "Meccan",
     "startPage": 788,
-    "printedPage": 772
+    "printedPage": 772,
+    "anchor": 0
   },
   {
     "number": 52,
@@ -517,7 +568,8 @@
     "ayahs": 49,
     "type": "Meccan",
     "startPage": 794,
-    "printedPage": 778
+    "printedPage": 778,
+    "anchor": 0
   },
   {
     "number": 53,
@@ -527,7 +579,8 @@
     "ayahs": 62,
     "type": "Meccan",
     "startPage": 799,
-    "printedPage": 783
+    "printedPage": 783,
+    "anchor": 0
   },
   {
     "number": 54,
@@ -537,7 +590,8 @@
     "ayahs": 55,
     "type": "Meccan",
     "startPage": 804,
-    "printedPage": 788
+    "printedPage": 788,
+    "anchor": 0
   },
   {
     "number": 55,
@@ -547,7 +601,8 @@
     "ayahs": 78,
     "type": "Medinan",
     "startPage": 809,
-    "printedPage": 793
+    "printedPage": 793,
+    "anchor": 0
   },
   {
     "number": 56,
@@ -557,7 +612,8 @@
     "ayahs": 96,
     "type": "Meccan",
     "startPage": 815,
-    "printedPage": 799
+    "printedPage": 799,
+    "anchor": 0
   },
   {
     "number": 57,
@@ -567,7 +623,8 @@
     "ayahs": 29,
     "type": "Medinan",
     "startPage": 822,
-    "printedPage": 806
+    "printedPage": 806,
+    "anchor": 0
   },
   {
     "number": 58,
@@ -577,7 +634,8 @@
     "ayahs": 22,
     "type": "Medinan",
     "startPage": 829,
-    "printedPage": 813
+    "printedPage": 813,
+    "anchor": 0
   },
   {
     "number": 59,
@@ -587,7 +645,8 @@
     "ayahs": 24,
     "type": "Medinan",
     "startPage": 834,
-    "printedPage": 818
+    "printedPage": 818,
+    "anchor": 0
   },
   {
     "number": 60,
@@ -597,7 +656,8 @@
     "ayahs": 13,
     "type": "Medinan",
     "startPage": 839,
-    "printedPage": 823
+    "printedPage": 823,
+    "anchor": 0
   },
   {
     "number": 61,
@@ -607,7 +667,8 @@
     "ayahs": 14,
     "type": "Medinan",
     "startPage": 843,
-    "printedPage": 827
+    "printedPage": 827,
+    "anchor": 0
   },
   {
     "number": 62,
@@ -617,7 +678,8 @@
     "ayahs": 11,
     "type": "Medinan",
     "startPage": 846,
-    "printedPage": 830
+    "printedPage": 830,
+    "anchor": 0
   },
   {
     "number": 63,
@@ -627,7 +689,8 @@
     "ayahs": 11,
     "type": "Medinan",
     "startPage": 848,
-    "printedPage": 832
+    "printedPage": 832,
+    "anchor": 0
   },
   {
     "number": 64,
@@ -637,7 +700,8 @@
     "ayahs": 18,
     "type": "Medinan",
     "startPage": 851,
-    "printedPage": 835
+    "printedPage": 835,
+    "anchor": 0
   },
   {
     "number": 65,
@@ -647,7 +711,8 @@
     "ayahs": 12,
     "type": "Medinan",
     "startPage": 854,
-    "printedPage": 838
+    "printedPage": 838,
+    "anchor": 0
   },
   {
     "number": 66,
@@ -657,7 +722,8 @@
     "ayahs": 12,
     "type": "Medinan",
     "startPage": 858,
-    "printedPage": 842
+    "printedPage": 842,
+    "anchor": 0
   },
   {
     "number": 67,
@@ -667,7 +733,8 @@
     "ayahs": 30,
     "type": "Meccan",
     "startPage": 861,
-    "printedPage": 845
+    "printedPage": 845,
+    "anchor": 0
   },
   {
     "number": 68,
@@ -677,7 +744,8 @@
     "ayahs": 52,
     "type": "Meccan",
     "startPage": 865,
-    "printedPage": 849
+    "printedPage": 849,
+    "anchor": 0
   },
   {
     "number": 69,
@@ -687,7 +755,8 @@
     "ayahs": 52,
     "type": "Meccan",
     "startPage": 870,
-    "printedPage": 854
+    "printedPage": 854,
+    "anchor": 0
   },
   {
     "number": 70,
@@ -697,7 +766,8 @@
     "ayahs": 44,
     "type": "Meccan",
     "startPage": 875,
-    "printedPage": 859
+    "printedPage": 859,
+    "anchor": 0
   },
   {
     "number": 71,
@@ -707,7 +777,8 @@
     "ayahs": 28,
     "type": "Meccan",
     "startPage": 879,
-    "printedPage": 863
+    "printedPage": 863,
+    "anchor": 0
   },
   {
     "number": 72,
@@ -717,7 +788,8 @@
     "ayahs": 28,
     "type": "Meccan",
     "startPage": 883,
-    "printedPage": 867
+    "printedPage": 867,
+    "anchor": 0
   },
   {
     "number": 73,
@@ -727,7 +799,8 @@
     "ayahs": 20,
     "type": "Meccan",
     "startPage": 887,
-    "printedPage": 871
+    "printedPage": 871,
+    "anchor": 0
   },
   {
     "number": 74,
@@ -737,7 +810,8 @@
     "ayahs": 56,
     "type": "Meccan",
     "startPage": 890,
-    "printedPage": 874
+    "printedPage": 874,
+    "anchor": 0
   },
   {
     "number": 75,
@@ -747,7 +821,8 @@
     "ayahs": 40,
     "type": "Meccan",
     "startPage": 894,
-    "printedPage": 878
+    "printedPage": 878,
+    "anchor": 0
   },
   {
     "number": 76,
@@ -757,7 +832,8 @@
     "ayahs": 31,
     "type": "Medinan",
     "startPage": 897,
-    "printedPage": 881
+    "printedPage": 881,
+    "anchor": 0
   },
   {
     "number": 77,
@@ -767,7 +843,8 @@
     "ayahs": 50,
     "type": "Meccan",
     "startPage": 901,
-    "printedPage": 885
+    "printedPage": 885,
+    "anchor": 0
   },
   {
     "number": 78,
@@ -777,7 +854,8 @@
     "ayahs": 40,
     "type": "Meccan",
     "startPage": 905,
-    "printedPage": 889
+    "printedPage": 889,
+    "anchor": 0
   },
   {
     "number": 79,
@@ -787,7 +865,8 @@
     "ayahs": 46,
     "type": "Meccan",
     "startPage": 908,
-    "printedPage": 892
+    "printedPage": 892,
+    "anchor": 0
   },
   {
     "number": 80,
@@ -797,7 +876,8 @@
     "ayahs": 42,
     "type": "Meccan",
     "startPage": 911,
-    "printedPage": 895
+    "printedPage": 895,
+    "anchor": 0
   },
   {
     "number": 81,
@@ -807,7 +887,8 @@
     "ayahs": 29,
     "type": "Meccan",
     "startPage": 914,
-    "printedPage": 898
+    "printedPage": 898,
+    "anchor": 0
   },
   {
     "number": 82,
@@ -817,7 +898,8 @@
     "ayahs": 19,
     "type": "Meccan",
     "startPage": 916,
-    "printedPage": 900
+    "printedPage": 900,
+    "anchor": 0
   },
   {
     "number": 83,
@@ -827,7 +909,8 @@
     "ayahs": 36,
     "type": "Meccan",
     "startPage": 918,
-    "printedPage": 902
+    "printedPage": 902,
+    "anchor": 0
   },
   {
     "number": 84,
@@ -837,7 +920,8 @@
     "ayahs": 25,
     "type": "Meccan",
     "startPage": 921,
-    "printedPage": 905
+    "printedPage": 905,
+    "anchor": 0
   },
   {
     "number": 85,
@@ -847,7 +931,8 @@
     "ayahs": 22,
     "type": "Meccan",
     "startPage": 923,
-    "printedPage": 907
+    "printedPage": 907,
+    "anchor": 0
   },
   {
     "number": 86,
@@ -857,7 +942,8 @@
     "ayahs": 17,
     "type": "Meccan",
     "startPage": 925,
-    "printedPage": 909
+    "printedPage": 909,
+    "anchor": 0
   },
   {
     "number": 87,
@@ -867,7 +953,8 @@
     "ayahs": 19,
     "type": "Meccan",
     "startPage": 926,
-    "printedPage": 910
+    "printedPage": 910,
+    "anchor": 0
   },
   {
     "number": 88,
@@ -877,7 +964,8 @@
     "ayahs": 26,
     "type": "Meccan",
     "startPage": 928,
-    "printedPage": 912
+    "printedPage": 912,
+    "anchor": 0
   },
   {
     "number": 89,
@@ -887,7 +975,8 @@
     "ayahs": 30,
     "type": "Meccan",
     "startPage": 930,
-    "printedPage": 914
+    "printedPage": 914,
+    "anchor": 0
   },
   {
     "number": 90,
@@ -897,7 +986,8 @@
     "ayahs": 20,
     "type": "Meccan",
     "startPage": 933,
-    "printedPage": 917
+    "printedPage": 917,
+    "anchor": 0
   },
   {
     "number": 91,
@@ -907,7 +997,8 @@
     "ayahs": 15,
     "type": "Meccan",
     "startPage": 935,
-    "printedPage": 919
+    "printedPage": 919,
+    "anchor": 0
   },
   {
     "number": 92,
@@ -917,7 +1008,8 @@
     "ayahs": 21,
     "type": "Meccan",
     "startPage": 937,
-    "printedPage": 921
+    "printedPage": 921,
+    "anchor": 0
   },
   {
     "number": 93,
@@ -927,7 +1019,8 @@
     "ayahs": 11,
     "type": "Meccan",
     "startPage": 939,
-    "printedPage": 923
+    "printedPage": 923,
+    "anchor": 0
   },
   {
     "number": 94,
@@ -937,7 +1030,8 @@
     "ayahs": 8,
     "type": "Meccan",
     "startPage": 940,
-    "printedPage": 924
+    "printedPage": 924,
+    "anchor": 0
   },
   {
     "number": 95,
@@ -947,7 +1041,8 @@
     "ayahs": 8,
     "type": "Meccan",
     "startPage": 941,
-    "printedPage": 925
+    "printedPage": 925,
+    "anchor": 0
   },
   {
     "number": 96,
@@ -957,7 +1052,8 @@
     "ayahs": 19,
     "type": "Meccan",
     "startPage": 942,
-    "printedPage": 926
+    "printedPage": 926,
+    "anchor": 0
   },
   {
     "number": 97,
@@ -967,7 +1063,8 @@
     "ayahs": 5,
     "type": "Meccan",
     "startPage": 944,
-    "printedPage": 928
+    "printedPage": 928,
+    "anchor": 0
   },
   {
     "number": 98,
@@ -977,7 +1074,8 @@
     "ayahs": 8,
     "type": "Medinan",
     "startPage": 945,
-    "printedPage": 929
+    "printedPage": 929,
+    "anchor": 0
   },
   {
     "number": 99,
@@ -987,7 +1085,8 @@
     "ayahs": 8,
     "type": "Medinan",
     "startPage": 947,
-    "printedPage": 931
+    "printedPage": 931,
+    "anchor": 0
   },
   {
     "number": 100,
@@ -997,7 +1096,8 @@
     "ayahs": 11,
     "type": "Meccan",
     "startPage": 948,
-    "printedPage": 932
+    "printedPage": 932,
+    "anchor": 0
   },
   {
     "number": 101,
@@ -1007,7 +1107,8 @@
     "ayahs": 11,
     "type": "Meccan",
     "startPage": 949,
-    "printedPage": 933
+    "printedPage": 933,
+    "anchor": 0
   },
   {
     "number": 102,
@@ -1017,7 +1118,8 @@
     "ayahs": 8,
     "type": "Meccan",
     "startPage": 950,
-    "printedPage": 934
+    "printedPage": 934,
+    "anchor": 0
   },
   {
     "number": 103,
@@ -1027,7 +1129,8 @@
     "ayahs": 3,
     "type": "Meccan",
     "startPage": 951,
-    "printedPage": 935
+    "printedPage": 935,
+    "anchor": 0
   },
   {
     "number": 104,
@@ -1037,7 +1140,8 @@
     "ayahs": 9,
     "type": "Meccan",
     "startPage": 952,
-    "printedPage": 936
+    "printedPage": 936,
+    "anchor": 0
   },
   {
     "number": 105,
@@ -1047,7 +1151,8 @@
     "ayahs": 5,
     "type": "Meccan",
     "startPage": 953,
-    "printedPage": 937
+    "printedPage": 937,
+    "anchor": 0
   },
   {
     "number": 106,
@@ -1057,7 +1162,8 @@
     "ayahs": 4,
     "type": "Meccan",
     "startPage": 953,
-    "printedPage": 937
+    "printedPage": 937,
+    "anchor": 0.51
   },
   {
     "number": 107,
@@ -1067,7 +1173,8 @@
     "ayahs": 7,
     "type": "Meccan",
     "startPage": 954,
-    "printedPage": 938
+    "printedPage": 938,
+    "anchor": 0
   },
   {
     "number": 108,
@@ -1077,7 +1184,8 @@
     "ayahs": 3,
     "type": "Meccan",
     "startPage": 954,
-    "printedPage": 938
+    "printedPage": 938,
+    "anchor": 0.52
   },
   {
     "number": 109,
@@ -1087,7 +1195,8 @@
     "ayahs": 6,
     "type": "Meccan",
     "startPage": 955,
-    "printedPage": 939
+    "printedPage": 939,
+    "anchor": 0
   },
   {
     "number": 110,
@@ -1097,7 +1206,8 @@
     "ayahs": 3,
     "type": "Medinan",
     "startPage": 955,
-    "printedPage": 939
+    "printedPage": 939,
+    "anchor": 0.51
   },
   {
     "number": 111,
@@ -1107,7 +1217,8 @@
     "ayahs": 5,
     "type": "Meccan",
     "startPage": 956,
-    "printedPage": 940
+    "printedPage": 940,
+    "anchor": 0
   },
   {
     "number": 112,
@@ -1117,7 +1228,8 @@
     "ayahs": 4,
     "type": "Meccan",
     "startPage": 956,
-    "printedPage": 940
+    "printedPage": 940,
+    "anchor": 0.51
   },
   {
     "number": 113,
@@ -1127,7 +1239,8 @@
     "ayahs": 5,
     "type": "Meccan",
     "startPage": 957,
-    "printedPage": 941
+    "printedPage": 941,
+    "anchor": 0
   },
   {
     "number": 114,
@@ -1137,6 +1250,7 @@
     "ayahs": 6,
     "type": "Meccan",
     "startPage": 957,
-    "printedPage": 941
+    "printedPage": 941,
+    "anchor": 0.49
   }
 ]

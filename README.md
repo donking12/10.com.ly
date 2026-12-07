@@ -26,6 +26,16 @@ printed page = image number - 16
 
 The UI, the page input, the hash (`#page=66`) and the surah/juz index all use **printed page numbers**. The 16 front-matter images are intentionally not shown in the reader.
 
+### Shared pages (in-page anchors)
+
+Some short surahs share one printed page (e.g. Al-Falaq + An-Nas on page 941). For these, `data/surahs.json` includes an `anchor` (0–1) that scrolls to the surah heading within the page:
+
+```json
+{"number":114,"startPage":957,"printedPage":941,"anchor":0.49}
+```
+
+Pairs with anchors: 106 Quraysh, 108 Al-Kawthar, 110 An-Nasr, 112 Al-Ikhlas, 114 An-Nas.
+
 The surah start pages in `data/surahs.json` were extracted from the book's printed **CONTENTS** table (front matter, images 0005–0009) and cross-checked against chapter-heading pages. See `data/index-extraction-report.md`. The mapping was independently confirmed against the publisher's official PDF (Sher Ali, Khatt-e-Manzoor 2021): https://files.alislam.cloud/pdf/Holy-Quran-English.pdf
 
 ## Features
