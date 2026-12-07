@@ -9,7 +9,7 @@
     currentPage: 1,
     totalPages: 0,
     zoom: 1,
-    mode: 'continuous', // 'continuous' | 'single'
+    mode: 'single', // 'continuous' | 'single'
     theme: 'light',
     drawerOpen: false,
     settingsOpen: false,
@@ -119,6 +119,7 @@
       theme: state.theme,
       zoom: state.zoom,
       mode: state.mode,
+      modeExplicit: state.modeExplicit === true,
       lastPage: state.currentPage,
       ts: Date.now(),
     };
@@ -352,8 +353,11 @@
         if (els.drawerPageInput) els.drawerPageInput.value = String(toPrinted(n));
         setHashPage(n, true);
         savePrefs();
+        if (state.mode === 'continuous') scrollToPage(n, 'auto', anchor);
         hideLoading();
       });
+    } else if (state.mode === 'continuous') {
+      requestAnimationFrame(() => scrollToPage(n, 'auto', anchor));
     }
     closeDrawer();
   }
@@ -414,6 +418,7 @@
   function applyMode(mode, opts = {}) {
     const shouldScroll = opts.scroll !== false;
     state.mode = mode;
+    if (opts.user === true) state.modeExplicit = true;
     els.readerViewport.classList.toggle('mode-single', mode === 'single');
     els.readerViewport.classList.toggle('mode-continuous', mode === 'continuous');
     if (mode === 'single') {
@@ -424,6 +429,7 @@
     } else {
       document.querySelectorAll('.page-wrap.active').forEach(w => w.classList.remove('active'));
       preloadAround(state.currentPage, 3);
+      if (!state._pageObserver) observeCurrentPage();
       if (shouldScroll) setTimeout(() => scrollToPage(state.currentPage, 'auto'), 50);
     }
     savePrefs();
@@ -567,8 +573,8 @@
       btn.addEventListener('click', () => { applyTheme(btn.dataset.theme); closeSettings(); });
     });
 
-    els.btnModeSingle.addEventListener('click', () => { applyMode('single'); closeSettings(); });
-    els.btnModeContinuous.addEventListener('click', () => { applyMode('continuous'); closeSettings(); });
+    els.btnModeSingle.addEventListener('click', () => { applyMode('single', { user: true }); closeSettings(); });
+    els.btnModeContinuous.addEventListener('click', () => { applyMode('continuous', { user: true }); closeSettings(); });
 
     const zoomIn = () => applyZoom(state.zoom + 0.1);
     const zoomOut = () => applyZoom(state.zoom - 0.1);
@@ -672,7 +678,7 @@
       if (prefs) {
         if (prefs.theme) applyTheme(prefs.theme);
         if (prefs.zoom) applyZoom(prefs.zoom);
-        if (prefs.mode) state.mode = prefs.mode;
+        if (prefs.mode && prefs.modeExplicit) state.mode = prefs.mode;
       } else {
         applyTheme('light');
         applyZoom(1);
@@ -695,7 +701,7 @@
       setCurrentPage(startPage, { scroll: false, preload: true, syncInput: true });
       applyMode(state.mode, { scroll: false });
       observeCurrentPage();
-      if (startPage > FIRST_IMAGE_PAGE) {
+      if (state.mode === 'continuous' && startPage > FIRST_IMAGE_PAGE) {
         scrollToPage(startPage, 'auto');
         requestAnimationFrame(() => requestAnimationFrame(() => scrollToPage(startPage, 'auto')));
         setTimeout(() => scrollToPage(startPage, 'auto'), 350);

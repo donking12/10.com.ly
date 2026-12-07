@@ -38,6 +38,11 @@ Pairs with anchors: 106 Quraysh, 108 Al-Kawthar, 110 An-Nasr, 112 Al-Ikhlas, 114
 
 The surah start pages in `data/surahs.json` were extracted from the book's printed **CONTENTS** table (front matter, images 0005–0009) and cross-checked against chapter-heading pages. See `data/index-extraction-report.md`. The mapping was independently confirmed against the publisher's official PDF (Sher Ali, Khatt-e-Manzoor 2021): https://files.alislam.cloud/pdf/Holy-Quran-English.pdf
 
+## Reader modes
+
+- **Single page (default):** shows one mushaf page at a time — click any surah in the index and you land exactly on its start page, with no scroll drift.
+- **Continuous scroll (experimental):** all pages in one column; toggled from Settings.
+
 ## Features
 
 - 📖 **1028 page images** (high-resolution scanned mushaf pages with English translation)
